@@ -1,0 +1,93 @@
+const bcrypt = require('bcrypt');
+const env = require('../config/env');
+const { initFirebase, getDb } = require('../config/firebase');
+const { SEED_CATEGORIES, SEED_PRODUCTS } = require('./seedData');
+const adminModel = require('../models/adminModel');
+
+async function seedDatabase() {
+  initFirebase();
+  const db = getDb();
+  const now = new Date().toISOString();
+
+  // 1. Seed default Admin account if absent
+  const existingAdmin = await adminModel.findAdminByEmail(env.adminEmail);
+  if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(env.adminPassword, 12);
+    await adminModel.createAdmin({
+      name: env.adminName,
+      email: env.adminEmail,
+      password_hash: passwordHash,
+      role: 'super_admin',
+    });
+    console.log(`[Seed] Created default admin: ${env.adminEmail}`);
+  } else {
+    console.log(`[Seed] Admin already exists: ${env.adminEmail}`);
+  }
+
+  // 2. Seed Categories idempotently by slug
+  const categoryMap = new Map();
+  const existingCatSnap = await db.collection('categories').get();
+  existingCatSnap.docs.forEach((doc) => {
+    const data = doc.data();
+    categoryMap.set(data.slug, { id: doc.id, ...data });
+  });
+
+  for (const cat of SEED_CATEGORIES) {
+    if (!categoryMap.has(cat.slug)) {
+      const ref = db.collection('categories').doc();
+      const record = {
+        id: ref.id,
+        ...cat,
+        created_at: now,
+        updated_at: now,
+      };
+      await ref.set(record);
+      categoryMap.set(cat.slug, record);
+      console.log(`[Seed] Added category: ${cat.name}`);
+    }
+  }
+
+  // 3. Seed Products idempotently by slug
+  const existingProdSnap = await db.collection('products').get();
+  const existingProdSlugs = new Set(existingProdSnap.docs.map((doc) => doc.data().slug));
+
+  for (const prod of SEED_PRODUCTS) {
+    if (!existingProdSlugs.has(prod.slug)) {
+      const category = categoryMap.get(prod.category_slug);
+      if (!category) continue;
+      const ref = db.collection('products').doc();
+      const record = {
+        id: ref.id,
+        category_id: category.id,
+        category_name: category.name,
+        category_slug: category.slug,
+        name: prod.name,
+        slug: prod.slug,
+        description: prod.description,
+        price: prod.price,
+        image_url: `/images/categories/${category.slug}.svg`,
+        is_available: true,
+        is_featured: Boolean(prod.is_featured),
+        badge: prod.badge || '',
+        display_order: prod.display_order,
+        created_at: now,
+        updated_at: now,
+      };
+      await ref.set(record);
+      console.log(`[Seed] Added product: ${prod.name} (₹${prod.price})`);
+    }
+  }
+
+  console.log('[Seed] Firebase Firestore seeding finished.');
+}
+
+if (require.main === module) {
+  seedDatabase()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error('[Seed] Error:', err.message);
+      process.exit(1);
+    });
+}
+
+module.exports = { seedDatabase };

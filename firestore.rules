@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All database reads and writes go through the authenticated Node.js/Express backend
+    // using the Firebase Admin SDK. Direct client access to Firestore is locked down.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

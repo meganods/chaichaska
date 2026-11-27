@@ -1,0 +1,37 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Firebase service account credentials
+*firebase-adminsdk*.json
+serviceAccountKey.json
+firebase-service-account.json
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Uploaded runtime files
+server/uploads/products/*
+!server/uploads/products/.gitkeep
+
+# Local JSON datastore
+server/data/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
