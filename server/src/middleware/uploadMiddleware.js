@@ -3,7 +3,9 @@ const fs = require('fs');
 const multer = require('multer');
 const { ValidationError } = require('../utils/errors');
 
-const uploadDir = path.resolve(__dirname, '../../uploads/products');
+const uploadDir = process.env.VERCEL
+  ? path.join('/tmp', 'uploads', 'products')
+  : path.resolve(__dirname, '../../uploads/products');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
