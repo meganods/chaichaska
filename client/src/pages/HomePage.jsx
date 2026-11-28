@@ -1,23 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Coffee, MapPin, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Coffee, MapPin, MessageCircle, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { BRAND } from '../data/brandInfo';
 import { api } from '../services/api';
+import { buildMenuStats, filterMenuSections } from '../services/menuHelpers';
+import CategoryFilterSidebar from '../components/CategoryFilterSidebar';
 import ProductCard from '../components/ProductCard';
 
 export default function HomePage() {
-  const [featured, setFeatured] = useState([]);
+  const [menuSections, setMenuSections] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('featured');
+  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([api.getProducts({ featured: 'true', available: 'true' }), api.getCategories()])
-      .then(([prodRes, catRes]) => {
+    api
+      .getMenu()
+      .then((res) => {
         if (!cancelled) {
-          setFeatured((prodRes.data || []).slice(0, 8));
-          setCategories(catRes.data || []);
+          setMenuSections(res.data.sections || []);
+          setCategories(res.data.categories || []);
         }
       })
       .catch((err) => {
@@ -30,6 +35,16 @@ export default function HomePage() {
       cancelled = true;
     };
   }, []);
+
+  const { countsBySlug, totalCount, featuredCount } = useMemo(
+    () => buildMenuStats(menuSections),
+    [menuSections]
+  );
+
+  const filteredSections = useMemo(
+    () => filterMenuSections(menuSections, activeCategory, searchTerm),
+    [menuSections, activeCategory, searchTerm]
+  );
 
   return (
     <>
@@ -46,13 +61,13 @@ export default function HomePage() {
 
             <div className="hero-badges">
               <span className="hero-badge">
-                <Sparkles size={15} color="#E89F40" /> Fresh
+                <Sparkles size={15} color="var(--cc-espresso)" /> Fresh
               </span>
               <span className="hero-badge">
-                <ShieldCheck size={15} color="#E89F40" /> Healthy &amp; Hygienic
+                <ShieldCheck size={15} color="var(--cc-espresso)" /> Healthy &amp; Hygienic
               </span>
               <span className="hero-badge">
-                <Coffee size={15} color="#E89F40" /> 100% Pure Veg Kitchen
+                <Coffee size={15} color="var(--cc-espresso)" /> 100% Pure Veg Kitchen
               </span>
             </div>
 
@@ -76,9 +91,9 @@ export default function HomePage() {
 
           <div className="hero-visual-card">
             <img
-              src="/images/chai-chaska-logo.jpg"
-              alt="Chai Chaska Emblem"
-              className="hero-seal-img"
+              src="/images/chai-chaska-spread.jpg"
+              alt="Chai Chaska Café Spread — Chai, Shakes, Maggi & Sandwiches"
+              className="hero-spread-img"
             />
             <div
               style={{
@@ -91,7 +106,7 @@ export default function HomePage() {
               Visit Chai Chaska Café
             </div>
             <div className="hero-location-pill">
-              <MapPin size={16} color="#E89F40" style={{ flexShrink: 0 }} />
+              <MapPin size={16} color="var(--cc-espresso)" style={{ flexShrink: 0 }} />
               <span>{BRAND.address}</span>
             </div>
           </div>
@@ -109,81 +124,93 @@ export default function HomePage() {
         </div>
       </div>
 
-      <section className="section">
+      <section id="menu-browser" className="section">
         <div className="container">
           <div className="section-header">
             <div>
-              <p className="section-eyebrow">Customer Favourites</p>
+              <p className="section-eyebrow">Customer Favourites &amp; Full Menu</p>
               <h2 className="section-title">Signature Sips &amp; Bites</h2>
               <p className="section-subtitle">
-                Live prices and availability fetched directly from our kitchen database.
+                Filter by category on the left or search dishes — live prices and availability
+                fetched directly from our kitchen.
               </p>
             </div>
             <Link to="/menu" className="btn btn-dark">
-              View All Categories <ArrowRight size={16} />
+              Open Dedicated Menu <ArrowRight size={16} />
             </Link>
           </div>
 
-          {error && <div className="alert alert-error">{error}</div>}
+          <div className="menu-layout">
+            <CategoryFilterSidebar
+              categories={categories}
+              activeCategory={activeCategory}
+              onSelect={setActiveCategory}
+              countsBySlug={countsBySlug}
+              totalCount={totalCount}
+              leadingOptions={[{ slug: 'featured', label: 'Signature Picks', count: featuredCount }]}
+            />
 
-          {loading ? (
-            <p style={{ color: 'var(--cc-text-muted)', fontWeight: 600 }}>
-              Brewing menu highlights...
-            </p>
-          ) : featured.length === 0 ? (
-            <div className="alert alert-warning">
-              No featured items are currently active. Visit the <Link to="/menu" style={{ textDecoration: 'underline' }}>full menu</Link> to browse all dishes.
+            <div className="menu-content">
+              <div className="menu-toolbar">
+                <div className="search-box">
+                  <Search size={18} />
+                  <input
+                    type="search"
+                    className="search-input"
+                    placeholder="Search all chai, parathas, thali, pizza, maggi, shakes..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    aria-label="Search menu items"
+                  />
+                </div>
+              </div>
+
+              {error && <div className="alert alert-error">{error}</div>}
+
+              {loading ? (
+                <p style={{ color: 'var(--cc-text-muted)', fontWeight: 600 }}>
+                  Brewing menu highlights...
+                </p>
+              ) : filteredSections.length === 0 ? (
+                <div className="form-card" style={{ textAlign: 'center', padding: '2.5rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-display)', marginTop: 0 }}>
+                    No matching dishes
+                  </h3>
+                  <p style={{ color: 'var(--cc-text-muted)' }}>
+                    Try clearing your search filter or picking another category on the left.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-dark"
+                    onClick={() => {
+                      setSearchTerm('');
+                      setActiveCategory('all');
+                    }}
+                  >
+                    Show All Items
+                  </button>
+                </div>
+              ) : (
+                filteredSections.map((section) => (
+                  <div key={section.id} className="menu-category-block">
+                    <div className="menu-category-banner">
+                      <h2>{section.name}</h2>
+                      {section.note && <span className="menu-category-note">{section.note}</span>}
+                    </div>
+                    <div className="grid-3">
+                      {section.items.map((product) => (
+                        <ProductCard key={product.id} product={product} />
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          ) : (
-            <div className="grid-4">
-              {featured.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
       <section className="section section-alt">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <p className="section-eyebrow">12 Curated Sections</p>
-              <h2 className="section-title">Browse by Category</h2>
-            </div>
-          </div>
-
-          <div className="grid-4">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/menu?category=${encodeURIComponent(cat.slug)}`}
-                className="vintage-card"
-                style={{ padding: '1.15rem' }}
-              >
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '1.18rem',
-                    fontWeight: 700,
-                    marginBottom: '0.35rem',
-                  }}
-                >
-                  {cat.name}
-                </div>
-                <p style={{ margin: '0 0 0.65rem', fontSize: '0.86rem', color: 'var(--cc-text-muted)' }}>
-                  {cat.description}
-                </p>
-                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--cc-terracotta)' }}>
-                  Explore {cat.name} →
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
         <div className="container grid-2" style={{ alignItems: 'center' }}>
           <div className="vintage-card">
             <img
@@ -209,6 +236,26 @@ export default function HomePage() {
                 Find Us / Contact
               </Link>
             </div>
+          </div>
+        </div>
+
+        <div className="container">
+          <div className="rewards-card">
+            <div>
+              <p className="section-eyebrow">Druto Loyalty Rewards</p>
+              <h3 className="section-title" style={{ marginTop: 0 }}>
+                Collect Stamps &amp; Earn Free Rewards
+              </h3>
+              <p style={{ color: 'var(--cc-text-muted)', margin: '0.45rem 0 0', maxWidth: '52ch' }}>
+                Scan the Chai Chaska QR card on every order at Gaur City Centre to collect digital
+                stamps and unlock free sips and snacks through Druto.
+              </p>
+            </div>
+            <img
+              src="/images/druto-rewards-qr.jpg"
+              alt="Chai Chaska Druto Loyalty QR Code"
+              className="rewards-qr-img"
+            />
           </div>
         </div>
       </section>

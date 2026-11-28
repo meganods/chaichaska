@@ -29,7 +29,11 @@ export default function GalleryPage() {
                 style={{ cursor: 'pointer' }}
                 onClick={() => setSelected(item)}
               >
-                <img src={item.image} alt={item.title} className="gallery-card-img" />
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className={`gallery-card-img ${item.fit === 'contain' ? 'is-contain' : ''}`}
+                />
                 <div style={{ padding: '1.1rem' }}>
                   <span
                     style={{
@@ -100,7 +104,7 @@ export default function GalleryPage() {
             <img
               src={selected.image}
               alt={selected.title}
-              style={{ width: '100%', maxHeight: '72vh', objectFit: 'contain', background: '#1b0f08' }}
+              style={{ width: '100%', maxHeight: '72vh', objectFit: 'contain', background: 'var(--cc-espresso-deep)' }}
             />
             <div style={{ padding: '0.95rem 1.15rem', color: 'var(--cc-text-muted)' }}>
               {selected.caption}

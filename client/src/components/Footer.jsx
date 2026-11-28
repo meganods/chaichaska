@@ -23,7 +23,7 @@ export default function Footer() {
               Freshly Made With Love. Authentic adrak-elaichi chai, homestyle thalis, crisp tawa
               parathas, burgers, pizzas, and chilled shakes served fresh every day.
             </p>
-            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--cc-amber-bright)' }}>
+            <p style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: 'var(--cc-chai-brown)' }}>
               {BRAND.values.join(' • ')}
             </p>
           </div>
@@ -45,15 +45,15 @@ export default function Footer() {
             <h3 className="footer-heading">Visit &amp; Order</h3>
             <ul className="footer-list">
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
-                <MapPin size={18} style={{ flexShrink: 0, marginTop: '3px', color: 'var(--cc-amber-bright)' }} />
+                <MapPin size={18} style={{ flexShrink: 0, marginTop: '3px', color: 'var(--cc-espresso)' }} />
                 <span>{BRAND.address}</span>
               </li>
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <Phone size={17} style={{ color: 'var(--cc-amber-bright)' }} />
+                <Phone size={17} style={{ color: 'var(--cc-espresso)' }} />
                 <a href={`tel:${BRAND.phoneRaw}`}>{BRAND.phoneDisplay}</a>
               </li>
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <MessageCircle size={17} style={{ color: '#5be08d' }} />
+                <MessageCircle size={17} style={{ color: '#1f8a4c' }} />
                 <a
                   href={`https://wa.me/${BRAND.whatsappNumber}`}
                   target="_blank"
@@ -63,7 +63,7 @@ export default function Footer() {
                 </a>
               </li>
               <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <Instagram size={17} style={{ color: 'var(--cc-amber-bright)' }} />
+                <Instagram size={17} style={{ color: 'var(--cc-espresso)' }} />
                 <a href={BRAND.instagramUrl} target="_blank" rel="noreferrer">
                   {BRAND.instagramHandle}
                 </a>

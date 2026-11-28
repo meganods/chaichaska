@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
         placeItems: 'center',
         padding: '2rem 1rem',
         background:
-          'radial-gradient(circle at 80% 20%, rgba(239, 160, 60, 0.22), transparent 45%), linear-gradient(155deg, #fffdf8, #f7e6c4)',
+          'radial-gradient(circle at 80% 20%, rgba(253, 232, 203, 0.72), transparent 45%), linear-gradient(155deg, #ffffff, #fde8cb)',
       }}
     >
       <div className="form-card" style={{ maxWidth: '440px', width: '100%', padding: '2rem' }}>
@@ -47,11 +47,12 @@ export default function AdminLoginPage() {
             src="/images/chai-chaska-logo.jpg"
             alt="Chai Chaska Seal"
             style={{
-              width: '84px',
-              height: '84px',
+              width: '88px',
+              height: '88px',
               borderRadius: '50%',
               margin: '0 auto 0.75rem',
-              border: '3px solid var(--cc-amber)',
+              border: '3px solid var(--cc-espresso)',
+              boxShadow: '0 0 0 3px var(--cc-parchment)',
             }}
           />
           <h1 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.25rem', fontSize: '1.65rem' }}>

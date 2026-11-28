@@ -47,12 +47,17 @@ async function seedDatabase() {
     }
   }
 
-  // 3. Seed Products idempotently by slug
+  // 3. Seed Products idempotently by slug (and upgrade default category SVG images when real photos exist)
   const existingProdSnap = await db.collection('products').get();
-  const existingProdSlugs = new Set(existingProdSnap.docs.map((doc) => doc.data().slug));
+  const existingProdBySlug = new Map();
+  existingProdSnap.docs.forEach((doc) => {
+    const data = doc.data();
+    existingProdBySlug.set(data.slug, doc);
+  });
 
   for (const prod of SEED_PRODUCTS) {
-    if (!existingProdSlugs.has(prod.slug)) {
+    const existingDoc = existingProdBySlug.get(prod.slug);
+    if (!existingDoc) {
       const category = categoryMap.get(prod.category_slug);
       if (!category) continue;
       const ref = db.collection('products').doc();
@@ -65,7 +70,7 @@ async function seedDatabase() {
         slug: prod.slug,
         description: prod.description,
         price: prod.price,
-        image_url: `/images/categories/${category.slug}.svg`,
+        image_url: prod.image_url || `/images/categories/${category.slug}.svg`,
         is_available: true,
         is_featured: Boolean(prod.is_featured),
         badge: prod.badge || '',
@@ -75,6 +80,17 @@ async function seedDatabase() {
       };
       await ref.set(record);
       console.log(`[Seed] Added product: ${prod.name} (₹${prod.price})`);
+    } else if (prod.image_url) {
+      const current = existingDoc.data();
+      const usesPlaceholder =
+        !current.image_url || current.image_url.startsWith('/images/categories/');
+      if (usesPlaceholder && current.image_url !== prod.image_url) {
+        await existingDoc.ref.update({
+          image_url: prod.image_url,
+          updated_at: now,
+        });
+        console.log(`[Seed] Updated image for: ${prod.name} -> ${prod.image_url}`);
+      }
     }
   }
 

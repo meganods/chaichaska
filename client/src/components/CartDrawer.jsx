@@ -28,7 +28,7 @@ export default function CartDrawer() {
       <aside className="cart-drawer">
         <div className="cart-drawer-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-            <ShoppingBag size={20} color="#E89F40" />
+            <ShoppingBag size={20} color="var(--cc-espresso)" />
             <h2>Your Chai Chaska Cart</h2>
           </div>
           <button

@@ -53,7 +53,8 @@ export default function AboutPage() {
                 height: '220px',
                 borderRadius: '50%',
                 margin: '0 auto 1rem',
-                border: '4px solid var(--cc-amber)',
+                border: '4px solid var(--cc-espresso)',
+                boxShadow: '0 0 0 4px var(--cc-parchment), 0 12px 26px rgba(65, 31, 6, 0.14)',
               }}
             />
             <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 0.35rem' }}>

@@ -1,38 +1,39 @@
 :root {
-  /* Chai Chaska Light, Airy Cream, Honey Amber & Warm Espresso Palette */
-  --cc-espresso: #3b2214;
-  --cc-espresso-deep: #2a170d;
-  --cc-mocha: #583521;
-  --cc-chai-brown: #6f452b;
-  --cc-cinnamon: #8b5a36;
+  /* Chai Chaska Official Seal Palette — Pure White, Butter-Cream (#FDE8CB) & Dark Cocoa (#4C290D) */
+  --cc-espresso: #4c290d;
+  --cc-espresso-deep: #411f06;
+  --cc-mocha: #633714;
+  --cc-chai-brown: #7a4419;
+  --cc-cinnamon: #8d5c34;
 
-  --cc-cream: #fffdf8;
-  --cc-cream-soft: #fbf3e4;
-  --cc-parchment: #f4e4c7;
+  --cc-cream: #fffefa;
+  --cc-cream-soft: #fff7ea;
+  --cc-parchment: #fde8cb;
   --cc-ivory: #ffffff;
-  --cc-latte: #f7ebd4;
+  --cc-latte: #fbe4c2;
 
-  --cc-amber: #d98224;
-  --cc-amber-bright: #efa03c;
-  --cc-amber-soft: #fdecd0;
-  --cc-terracotta: #b84a24;
+  --cc-amber: #7a4419;
+  --cc-amber-bright: #985a26;
+  --cc-amber-soft: #fde8cb;
+  --cc-terracotta: #633714;
   --cc-leaf: #2a7243;
   --cc-leaf-soft: #e6f5eb;
   --cc-danger: #b43232;
   --cc-danger-soft: #fdecec;
 
-  --cc-text: #2e1b10;
-  --cc-text-muted: #6e513e;
-  --cc-border: rgba(92, 54, 30, 0.13);
-  --cc-border-strong: rgba(92, 54, 30, 0.22);
+  --cc-text: #411f06;
+  --cc-text-muted: #724b2c;
+  --cc-border: rgba(76, 41, 13, 0.14);
+  --cc-border-strong: rgba(76, 41, 13, 0.26);
 
-  --cc-shadow-sm: 0 4px 14px rgba(88, 53, 33, 0.06);
-  --cc-shadow-md: 0 12px 28px rgba(88, 53, 33, 0.1);
-  --cc-shadow-lg: 0 20px 44px rgba(88, 53, 33, 0.14);
+  --cc-shadow-sm: 0 4px 14px rgba(65, 31, 6, 0.06);
+  --cc-shadow-md: 0 12px 28px rgba(65, 31, 6, 0.1);
+  --cc-shadow-lg: 0 20px 44px rgba(65, 31, 6, 0.14);
 
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-script: 'Caveat', cursive, Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Logo-Matched Rounded Geometric Typography */
+  --font-display: 'Fredoka', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-script: 'Nunito', 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -56,9 +57,9 @@ body {
   color: var(--cc-text);
   background-color: var(--cc-cream);
   background-image:
-    radial-gradient(circle at 10% 8%, rgba(239, 160, 60, 0.12), transparent 36%),
-    radial-gradient(circle at 90% 18%, rgba(217, 130, 36, 0.09), transparent 40%),
-    radial-gradient(circle at 50% 85%, rgba(244, 228, 199, 0.45), transparent 50%);
+    radial-gradient(circle at 12% 8%, rgba(253, 232, 203, 0.65), transparent 40%),
+    radial-gradient(circle at 88% 18%, rgba(251, 228, 194, 0.5), transparent 42%),
+    radial-gradient(circle at 50% 88%, rgba(253, 232, 203, 0.4), transparent 52%);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }

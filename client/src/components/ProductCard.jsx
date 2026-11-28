@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { resolveAssetUrl } from '../services/api';
 import { formatINR } from '../services/cartStorage';
@@ -5,24 +6,25 @@ import { useCart } from '../services/CartContext';
 
 export default function ProductCard({ product }) {
   const { items, addItem, updateQuantity } = useCart();
+  const [imgFailed, setImgFailed] = useState(false);
+
   const cartEntry = items.find((i) => i.id === product.id);
   const qty = cartEntry?.quantity || 0;
 
   const fallbackImg = `/images/categories/${product.category_slug || 'tea'}.svg`;
-  const imageSrc = resolveAssetUrl(product.image_url) || fallbackImg;
+  const primaryImg = resolveAssetUrl(product.image_url);
+  const currentSrc = !imgFailed && primaryImg ? primaryImg : fallbackImg;
+  const isIllustration = currentSrc.endsWith('.svg');
 
   return (
     <article className="vintage-card product-card">
       <div className="product-media">
         <img
-          src={imageSrc}
+          src={currentSrc}
           alt={product.name}
           loading="lazy"
-          onError={(e) => {
-            if (e.currentTarget.src !== window.location.origin + fallbackImg) {
-              e.currentTarget.src = fallbackImg;
-            }
-          }}
+          className={isIllustration ? 'is-illustration' : 'is-photo'}
+          onError={() => setImgFailed(true)}
         />
         {product.badge && <span className="product-badge">{product.badge}</span>}
         <span className="veg-mark" title="Pure Vegetarian" aria-label="Vegetarian" />
