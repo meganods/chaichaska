@@ -21,6 +21,7 @@ export default function CheckoutPage() {
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [officeNumber, setOfficeNumber] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('upi_qr');
   const [instructions, setInstructions] = useState('');
   const [upiRef, setUpiRef] = useState('');
@@ -42,6 +43,7 @@ export default function CheckoutPage() {
       const payload = {
         customer_name: customerName,
         customer_phone: customerPhone,
+        office_number: officeNumber,
         payment_method: paymentMethod,
         instructions,
         items: items.map((item) => ({
@@ -167,6 +169,11 @@ export default function CheckoutPage() {
                     <strong>Payment Mode:</strong>{' '}
                     {isUpiSelected ? 'UPI QR Payment (Paytm / GPay / PhonePe)' : 'Pay at Café (Cash / Counter UPI)'}
                   </p>
+                  {order.office_number && (
+                    <p style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)', margin: '0 0 0.35rem' }}>
+                      <strong>Office Number:</strong> {order.office_number}
+                    </p>
+                  )}
                   {order.instructions && (
                     <p style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)', marginTop: 0 }}>
                       <strong>Instructions:</strong> {order.instructions}
@@ -430,6 +437,21 @@ export default function CheckoutPage() {
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       required
                       placeholder="e.g. 9876543210"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="checkout-office">
+                      Office Number (Optional)
+                    </label>
+                    <input
+                      id="checkout-office"
+                      name="officeNumber"
+                      className="form-control"
+                      value={officeNumber}
+                      onChange={(e) => setOfficeNumber(e.target.value)}
+                      maxLength={80}
+                      placeholder="e.g. TF-42, 3rd Floor (for office delivery)"
                     />
                   </div>
 

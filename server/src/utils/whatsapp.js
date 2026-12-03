@@ -10,9 +10,13 @@ function buildWhatsAppOrderSummary(order, items) {
     `Order Ref: *${order.order_reference}*`,
     `Customer: ${order.customer_name}`,
     `Phone: ${order.customer_phone}`,
-    '',
-    '*Order Items:*',
   ];
+
+  if (order.office_number) {
+    lines.push(`Office No: ${order.office_number}`);
+  }
+
+  lines.push('', '*Order Items:*');
 
   for (const item of items) {
     lines.push(

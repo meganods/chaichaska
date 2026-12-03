@@ -12,6 +12,7 @@ async function placeCustomerOrder(payload) {
   }
 
   const customerPhone = validatePhone(payload.customer_phone || payload.customerPhone);
+  const officeNumber = sanitizeText(payload.office_number || payload.officeNumber || '', 80);
   const instructions = sanitizeText(payload.instructions || payload.notes || '', 500);
   const rawPaymentMethod = sanitizeText(
     payload.payment_method || payload.paymentMethod || 'pay_at_cafe',
@@ -25,6 +26,7 @@ async function placeCustomerOrder(payload) {
   const { order, items: savedItems } = await orderModel.createOrderTransactional({
     customer_name: customerName,
     customer_phone: customerPhone,
+    office_number: officeNumber,
     instructions,
     payment_method: paymentMethod,
     items,

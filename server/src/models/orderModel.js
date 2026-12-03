@@ -17,6 +17,7 @@ function generateOrderReference() {
 async function createOrderTransactional({
   customer_name,
   customer_phone,
+  office_number = '',
   instructions,
   payment_method = 'pay_at_cafe',
   items,
@@ -79,6 +80,7 @@ async function createOrderTransactional({
       order_reference: generateOrderReference(),
       customer_name,
       customer_phone,
+      office_number: office_number || '',
       instructions: instructions || '',
       payment_method,
       subtotal,
@@ -151,7 +153,8 @@ async function listOrders({ status, search } = {}) {
       (o) =>
         (o.order_reference || '').toLowerCase().includes(term) ||
         (o.customer_name || '').toLowerCase().includes(term) ||
-        (o.customer_phone || '').toLowerCase().includes(term)
+        (o.customer_phone || '').toLowerCase().includes(term) ||
+        (o.office_number || '').toLowerCase().includes(term)
     );
   }
 
