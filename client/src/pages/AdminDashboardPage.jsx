@@ -492,6 +492,9 @@ export default function AdminDashboardPage() {
                             <td>
                               <strong>{order.customer_name}</strong>
                               <div>{order.customer_phone}</div>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--cc-chai-brown)', fontWeight: 700, marginTop: '0.2rem' }}>
+                                {order.payment_method === 'upi_qr' ? 'Payment: UPI QR' : 'Payment: Pay at Café'}
+                              </div>
                               {order.instructions && (
                                 <div style={{ fontSize: '0.82rem', color: 'var(--cc-terracotta)', marginTop: '0.25rem' }}>
                                   Note: {order.instructions}

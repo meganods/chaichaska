@@ -14,7 +14,13 @@ function generateOrderReference() {
   return `CC-${y}${m}${d}-${rand}`;
 }
 
-async function createOrderTransactional({ customer_name, customer_phone, instructions, items }) {
+async function createOrderTransactional({
+  customer_name,
+  customer_phone,
+  instructions,
+  payment_method = 'pay_at_cafe',
+  items,
+}) {
   const db = getDb();
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -74,6 +80,7 @@ async function createOrderTransactional({ customer_name, customer_phone, instruc
       customer_name,
       customer_phone,
       instructions: instructions || '',
+      payment_method,
       subtotal,
       total_amount: totalAmount,
       status: 'new',

@@ -7,12 +7,8 @@ export default function Navbar() {
   const { itemCount, openDrawer } = useCart();
 
   return (
-    <>
-      <div className="top-announcement">
-        <span>Fresh • Healthy • Hygienic</span> — Freshly Made With Love at Gaur City Centre, Greater Noida West
-      </div>
-      <header className="navbar">
-        <div className="container navbar-inner">
+    <header className="navbar">
+      <div className="navbar-inner">
           <Link to="/" className="brand-lockup">
             <img
               src="/images/chai-chaska-logo.jpg"
@@ -39,6 +35,5 @@ export default function Navbar() {
           </div>
         </div>
       </header>
-    </>
   );
 }

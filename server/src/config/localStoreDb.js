@@ -7,17 +7,20 @@ function createLocalStorageDb(filePath) {
   fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
 
   let cache = null;
+  let cacheMtimeMs = 0;
 
   function readStore() {
-    if (cache) return cache;
     if (fs.existsSync(resolvedPath)) {
+      const mtimeMs = fs.statSync(resolvedPath).mtimeMs;
+      if (cache && mtimeMs === cacheMtimeMs) return cache;
       try {
         const raw = fs.readFileSync(resolvedPath, 'utf8');
         cache = JSON.parse(raw || '{}');
+        cacheMtimeMs = mtimeMs;
       } catch {
         cache = {};
       }
-    } else {
+    } else if (!cache) {
       cache = {};
     }
     return cache;
@@ -28,6 +31,7 @@ function createLocalStorageDb(filePath) {
     const tmpPath = `${resolvedPath}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
     fs.renameSync(tmpPath, resolvedPath);
+    cacheMtimeMs = fs.statSync(resolvedPath).mtimeMs;
   }
 
   function ensureCollection(store, name) {

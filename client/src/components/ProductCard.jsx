@@ -4,6 +4,14 @@ import { resolveAssetUrl } from '../services/api';
 import { formatINR } from '../services/cartStorage';
 import { useCart } from '../services/CartContext';
 
+const SCENE_IMAGES = new Set([
+  'normal-thali.png',
+  'special-thali.png',
+  'kadi-rice.png',
+  'chole-rice.png',
+  'malai-bun.png',
+]);
+
 export default function ProductCard({ product }) {
   const { items, addItem, updateQuantity } = useCart();
   const [imgFailed, setImgFailed] = useState(false);
@@ -15,6 +23,12 @@ export default function ProductCard({ product }) {
   const primaryImg = resolveAssetUrl(product.image_url);
   const currentSrc = !imgFailed && primaryImg ? primaryImg : fallbackImg;
   const isIllustration = currentSrc.endsWith('.svg');
+  const fileName = currentSrc.split('/').pop();
+  const mediaClass = isIllustration
+    ? 'is-illustration'
+    : SCENE_IMAGES.has(fileName)
+      ? 'is-scene'
+      : 'is-photo';
 
   return (
     <article className="vintage-card product-card">
@@ -23,7 +37,7 @@ export default function ProductCard({ product }) {
           src={currentSrc}
           alt={product.name}
           loading="lazy"
-          className={isIllustration ? 'is-illustration' : 'is-photo'}
+          className={mediaClass}
           onError={() => setImgFailed(true)}
         />
         {product.badge && <span className="product-badge">{product.badge}</span>}
@@ -33,9 +47,6 @@ export default function ProductCard({ product }) {
       <div className="product-body">
         <div className="product-cat">{product.category_name}</div>
         <h3 className="product-name">{product.name}</h3>
-        <p className="product-desc">
-          {product.description || 'Prepared fresh to order at Chai Chaska.'}
-        </p>
 
         <div className="product-footer">
           <span className="price-tag">{formatINR(product.price)}</span>

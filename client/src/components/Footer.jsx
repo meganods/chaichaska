@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BRAND } from '../data/brandInfo';
 
@@ -26,19 +25,6 @@ export default function Footer() {
             <p style={{ margin: 0, fontSize: '0.88rem', fontWeight: 800, color: 'var(--cc-chai-brown)' }}>
               {BRAND.values.join(' • ')}
             </p>
-          </div>
-
-          <div>
-            <h3 className="footer-heading">Explore</h3>
-            <ul className="footer-list">
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/menu">Full Food &amp; Drinks Menu</Link></li>
-              <li><Link to="/about">Our Story</Link></li>
-              <li><Link to="/gallery">Café Gallery</Link></li>
-              <li><Link to="/contact">Contact &amp; Feedback</Link></li>
-              <li><Link to="/checkout">Cart &amp; WhatsApp Order</Link></li>
-              <li><Link to="/admin/login">Admin Dashboard</Link></li>
-            </ul>
           </div>
 
           <div>

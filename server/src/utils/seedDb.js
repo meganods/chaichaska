@@ -82,9 +82,11 @@ async function seedDatabase() {
       console.log(`[Seed] Added product: ${prod.name} (₹${prod.price})`);
     } else if (prod.image_url) {
       const current = existingDoc.data();
-      const usesPlaceholder =
-        !current.image_url || current.image_url.startsWith('/images/categories/');
-      if (usesPlaceholder && current.image_url !== prod.image_url) {
+      const usesSeedManagedAsset =
+        !current.image_url ||
+        current.image_url.startsWith('/images/categories/') ||
+        current.image_url.startsWith('/images/products/');
+      if (usesSeedManagedAsset && current.image_url !== prod.image_url) {
         await existingDoc.ref.update({
           image_url: prod.image_url,
           updated_at: now,

@@ -1,6 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  MessageCircle,
+  Minus,
+  Plus,
+  QrCode,
+  Store,
+  Trash2,
+} from 'lucide-react';
 import { api } from '../services/api';
 import { useCart } from '../services/CartContext';
 import { formatINR } from '../services/cartStorage';
@@ -11,7 +21,12 @@ export default function CheckoutPage() {
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('upi_qr');
   const [instructions, setInstructions] = useState('');
+  const [upiRef, setUpiRef] = useState('');
+  const [showQrOnCounterOrder, setShowQrOnCounterOrder] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const copyTimerRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedOrder, setSubmittedOrder] = useState(null);
@@ -27,6 +42,7 @@ export default function CheckoutPage() {
       const payload = {
         customer_name: customerName,
         customer_phone: customerPhone,
+        payment_method: paymentMethod,
         instructions,
         items: items.map((item) => ({
           productId: item.id,
@@ -38,9 +54,12 @@ export default function CheckoutPage() {
       const { order, whatsapp } = res.data;
 
       setSubmittedOrder({ order, whatsapp });
+      setUpiRef('');
+      setShowQrOnCounterOrder(false);
+      setCopiedUpi(false);
       clearCart();
 
-      if (whatsapp?.url) {
+      if (paymentMethod === 'pay_at_cafe' && whatsapp?.url) {
         window.open(whatsapp.url, '_blank', 'noopener,noreferrer');
       }
     } catch (err) {
@@ -50,8 +69,49 @@ export default function CheckoutPage() {
     }
   };
 
+  const whatsappUrlWithUpiRef = useMemo(() => {
+    if (!submittedOrder?.whatsapp?.url) return '';
+    const trimmedRef = upiRef.trim();
+    if (!trimmedRef) return submittedOrder.whatsapp.url;
+    const messageWithRef = `${submittedOrder.whatsapp.message}\nUPI Transaction Ref: ${trimmedRef}`;
+    return `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(messageWithRef)}`;
+  }, [submittedOrder, upiRef]);
+
+  const upiIntentUrl = useMemo(() => {
+    if (!submittedOrder?.order) return '';
+    const { total_amount: totalAmount, order_reference: orderRef } = submittedOrder.order;
+    const amount = Number(totalAmount).toFixed(2);
+    return `upi://pay?pa=${encodeURIComponent(BRAND.upiId)}&pn=${encodeURIComponent(BRAND.upiPayeeName)}&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
+  }, [submittedOrder]);
+
+  const handleCopyUpiId = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(BRAND.upiId);
+      } else {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = BRAND.upiId;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'absolute';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+      setCopiedUpi(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      setCopiedUpi(false);
+    }
+  };
+
   if (submittedOrder) {
-    const { order, whatsapp } = submittedOrder;
+    const { order } = submittedOrder;
+    const isUpiSelected = order.payment_method === 'upi_qr';
+    const showQrCard = isUpiSelected || showQrOnCounterOrder;
+
     return (
       <>
         <section className="page-banner">
@@ -64,63 +124,173 @@ export default function CheckoutPage() {
         </section>
 
         <section className="section">
-          <div className="container" style={{ maxWidth: '760px' }}>
-            <div className="form-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                <CheckCircle2 size={30} color="var(--cc-amber)" />
-                <div>
-                  <h2 style={{ fontFamily: 'var(--font-display)', margin: 0 }}>
-                    Order Submitted — Pending Café Confirmation
-                  </h2>
-                  <div style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)' }}>
-                    Reference Number: <strong>{order.order_reference}</strong>
+          <div className="container">
+            <div className={showQrCard ? 'grid-2' : ''} style={{ alignItems: 'start', maxWidth: showQrCard ? 'none' : '760px', marginInline: 'auto' }}>
+              <div className="form-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
+                  <CheckCircle2 size={30} color="var(--cc-amber)" />
+                  <div>
+                    <h2 style={{ fontFamily: 'var(--font-display)', margin: 0 }}>
+                      Order Submitted — Pending Café Confirmation
+                    </h2>
+                    <div style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)' }}>
+                      Reference Number: <strong>{order.order_reference}</strong>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="alert alert-warning">
-                <strong>Important:</strong> Submitting this form records your order in our system,
-                but your order is <strong>not confirmed yet</strong>. Please send the pre-filled
-                WhatsApp message below so our café team at {BRAND.phoneDisplay} can confirm item
-                availability and preparation time.
-              </div>
-
-              <div style={{ marginBottom: '1.25rem' }}>
-                <h3 style={{ fontFamily: 'var(--font-display)', marginBottom: '0.5rem' }}>
-                  Verified Order Summary
-                </h3>
-                {(order.items || []).map((item) => (
-                  <div key={item.id} className="summary-line">
-                    <span>
-                      {item.product_name} × {item.quantity} ({formatINR(item.unit_price)} each)
-                    </span>
-                    <strong>{formatINR(item.line_total)}</strong>
-                  </div>
-                ))}
-                <div className="summary-line total">
-                  <span>Server-Verified Total</span>
-                  <span>{formatINR(order.total_amount)}</span>
+                <div className="alert alert-warning">
+                  <strong>Important:</strong> Submitting this form records your order in our system,
+                  but your order is <strong>not confirmed yet</strong>.{' '}
+                  {isUpiSelected
+                    ? `Scan the UPI QR to pay ${formatINR(order.total_amount)}, then send your order & payment screenshot on WhatsApp (${BRAND.phoneDisplay}).`
+                    : `Please send the pre-filled WhatsApp message below so our café team at ${BRAND.phoneDisplay} can confirm item availability and preparation time.`}
                 </div>
-                {order.instructions && (
-                  <p style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)' }}>
-                    <strong>Instructions:</strong> {order.instructions}
+
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <h3 style={{ fontFamily: 'var(--font-display)', marginBottom: '0.5rem' }}>
+                    Verified Order Summary
+                  </h3>
+                  {(order.items || []).map((item) => (
+                    <div key={item.id} className="summary-line">
+                      <span>
+                        {item.product_name} × {item.quantity} ({formatINR(item.unit_price)} each)
+                      </span>
+                      <strong>{formatINR(item.line_total)}</strong>
+                    </div>
+                  ))}
+                  <div className="summary-line total">
+                    <span>Server-Verified Total</span>
+                    <span>{formatINR(order.total_amount)}</span>
+                  </div>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)', marginBottom: '0.35rem' }}>
+                    <strong>Payment Mode:</strong>{' '}
+                    {isUpiSelected ? 'UPI QR Payment (Paytm / GPay / PhonePe)' : 'Pay at Café (Cash / Counter UPI)'}
                   </p>
-                )}
+                  {order.instructions && (
+                    <p style={{ fontSize: '0.9rem', color: 'var(--cc-text-muted)', marginTop: 0 }}>
+                      <strong>Instructions:</strong> {order.instructions}
+                    </p>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
+                  <a
+                    href={whatsappUrlWithUpiRef}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-whatsapp"
+                  >
+                    <MessageCircle size={18} />{' '}
+                    {isUpiSelected
+                      ? 'Send Order & Screenshot on WhatsApp'
+                      : 'Open WhatsApp with Order Summary'}
+                  </a>
+                  {!isUpiSelected && !showQrOnCounterOrder && (
+                    <button
+                      type="button"
+                      className="btn btn-dark"
+                      onClick={() => setShowQrOnCounterOrder(true)}
+                    >
+                      <QrCode size={17} /> Pay Now via UPI QR
+                    </button>
+                  )}
+                  <Link to="/menu" className="btn btn-outline">
+                    Back to Menu
+                  </Link>
+                </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
-                <a
-                  href={whatsapp.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-whatsapp"
-                >
-                  <MessageCircle size={18} /> Open WhatsApp with Order Summary
-                </a>
-                <Link to="/menu" className="btn btn-outline">
-                  Back to Menu
-                </Link>
-              </div>
+              {showQrCard && (
+                <div className="form-card upi-qr-panel">
+                  <div className="upi-qr-header">
+                    <div>
+                      <p className="section-eyebrow" style={{ marginBottom: '0.2rem' }}>
+                        Step 2 · Instant UPI Payment
+                      </p>
+                      <h2 style={{ fontFamily: 'var(--font-display)', margin: 0 }}>
+                        Scan &amp; Pay via UPI
+                      </h2>
+                    </div>
+                    <span className="upi-amount-pill">{formatINR(order.total_amount)}</span>
+                  </div>
+
+                  <div className="upi-qr-box">
+                    <img
+                      src="/images/payment-upi-qr.png"
+                      alt={`Chai Chaska UPI Payment QR Code (${BRAND.upiId})`}
+                      className="upi-qr-img"
+                    />
+                  </div>
+
+                  <div className="upi-id-row">
+                    <span className="upi-id-text">
+                      UPI ID: <strong>{BRAND.upiId}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm upi-copy-btn"
+                      onClick={handleCopyUpiId}
+                    >
+                      {copiedUpi ? (
+                        <>
+                          <Check size={14} /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} /> Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="upi-apps-label">
+                    Accepted on Paytm • GPay • PhonePe • BHIM • Any UPI App
+                  </p>
+
+                  {upiIntentUrl && (
+                    <div className="upi-mobile-action">
+                      <a href={upiIntentUrl} className="btn btn-outline btn-sm">
+                        Open UPI App on Mobile
+                      </a>
+                    </div>
+                  )}
+
+                  <ol className="upi-steps-list">
+                    <li>
+                      Scan this QR code and pay <strong>{formatINR(order.total_amount)}</strong>.
+                    </li>
+                    <li>
+                      Enter your UPI Ref / UTR below (optional) or attach your payment screenshot
+                      in WhatsApp for Order <strong>{order.order_reference}</strong>.
+                    </li>
+                  </ol>
+
+                  <div className="form-group" style={{ marginBottom: '1rem' }}>
+                    <label className="form-label" htmlFor="upi-ref">
+                      UPI Transaction Ref / UTR (Optional)
+                    </label>
+                    <input
+                      id="upi-ref"
+                      name="upiRef"
+                      className="form-control"
+                      value={upiRef}
+                      onChange={(e) => setUpiRef(e.target.value)}
+                      placeholder="e.g. 412345678901 (included in WhatsApp message)"
+                    />
+                  </div>
+
+                  <a
+                    href={whatsappUrlWithUpiRef}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-whatsapp"
+                    style={{ width: '100%' }}
+                  >
+                    <MessageCircle size={18} /> I&apos;ve Paid — Send on WhatsApp
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -137,8 +307,8 @@ export default function CheckoutPage() {
           </p>
           <h1>Order Checkout</h1>
           <p>
-            Review your items, enter your contact details, and submit to generate your order
-            reference and pre-filled WhatsApp message.
+            Review your items, pick how you would like to pay, and submit to get your order
+            reference and WhatsApp confirmation link.
           </p>
         </div>
       </section>
@@ -221,12 +391,13 @@ export default function CheckoutPage() {
 
               <div className="form-card">
                 <h2 style={{ fontFamily: 'var(--font-display)', marginTop: 0 }}>
-                  Customer &amp; WhatsApp Details
+                  Customer &amp; Payment Details
                 </h2>
 
                 <div className="alert alert-warning">
-                  No online payment is taken here. Submitting saves your order in our database and
-                  opens WhatsApp ({BRAND.phoneDisplay}) so the café can confirm your order.
+                  {paymentMethod === 'upi_qr'
+                    ? 'Your UPI payment QR will appear immediately after you submit your order with your verified total and Order Reference.'
+                    : `Submitting saves your order and opens WhatsApp (${BRAND.phoneDisplay}) so you can pay when picking up at the café.`}
                 </div>
 
                 {error && <div className="alert alert-error">{error}</div>}
@@ -238,6 +409,7 @@ export default function CheckoutPage() {
                     </label>
                     <input
                       id="checkout-name"
+                      name="customerName"
                       className="form-control"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
@@ -252,6 +424,7 @@ export default function CheckoutPage() {
                     </label>
                     <input
                       id="checkout-phone"
+                      name="customerPhone"
                       className="form-control"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
@@ -261,11 +434,45 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="form-group">
+                    <span className="form-label">Payment Method *</span>
+                    <div className="payment-methods" role="radiogroup" aria-label="Payment method">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={paymentMethod === 'upi_qr'}
+                        className={`payment-method-option ${paymentMethod === 'upi_qr' ? 'active' : ''}`}
+                        onClick={() => setPaymentMethod('upi_qr')}
+                      >
+                        <QrCode size={18} />
+                        <div>
+                          <strong>UPI QR Payment</strong>
+                          <span>Paytm, GPay, PhonePe or any UPI app</span>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={paymentMethod === 'pay_at_cafe'}
+                        className={`payment-method-option ${paymentMethod === 'pay_at_cafe' ? 'active' : ''}`}
+                        onClick={() => setPaymentMethod('pay_at_cafe')}
+                      >
+                        <Store size={18} />
+                        <div>
+                          <strong>Pay at Café</strong>
+                          <span>Cash or Counter UPI on pickup</span>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="form-group">
                     <label className="form-label" htmlFor="checkout-notes">
                       Order Instructions (Optional)
                     </label>
                     <textarea
                       id="checkout-notes"
+                      name="instructions"
                       rows={3}
                       className="form-control"
                       value={instructions}
@@ -274,9 +481,13 @@ export default function CheckoutPage() {
                     />
                   </div>
 
-                  <button type="submit" className="btn btn-whatsapp" disabled={submitting}>
-                    <MessageCircle size={18} />
-                    {submitting ? 'Submitting Order...' : 'Submit Order & Open WhatsApp'}
+                  <button type="submit" className="btn btn-primary" disabled={submitting}>
+                    {paymentMethod === 'upi_qr' ? <QrCode size={18} /> : <MessageCircle size={18} />}
+                    {submitting
+                      ? 'Creating Order...'
+                      : paymentMethod === 'upi_qr'
+                        ? 'Submit Order & Show UPI QR'
+                        : 'Submit Order & Open WhatsApp'}
                   </button>
                 </form>
               </div>

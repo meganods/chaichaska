@@ -22,6 +22,13 @@ function buildWhatsAppOrderSummary(order, items) {
 
   lines.push('');
   lines.push(`*Subtotal: ${formatCurrency(order.subtotal)}*`);
+  lines.push(
+    `Payment: ${
+      order.payment_method === 'upi_qr'
+        ? 'UPI QR Payment (sending payment screenshot)'
+        : 'Pay at Café (Cash / Counter UPI)'
+    }`
+  );
 
   if (order.instructions) {
     lines.push(`Notes: ${order.instructions}`);

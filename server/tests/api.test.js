@@ -230,6 +230,7 @@ test('3. Order creation ignores tampered prices, stores items transactionally, a
     body: {
       customer_name: 'Aarav Sharma',
       customer_phone: '9876543210',
+      payment_method: 'upi_qr',
       instructions: 'Less sugar in chai',
       items: [
         { productId: chai.id, quantity: 2, price: 1 },
@@ -246,11 +247,13 @@ test('3. Order creation ignores tampered prices, stores items transactionally, a
   assert.match(order.order_reference, /^CC-\d{8}-\d{4}$/);
   assert.equal(order.subtotal, 140); // 2*20 + 1*100 computed strictly on server
   assert.equal(order.total_amount, 140);
+  assert.equal(order.payment_method, 'upi_qr');
   assert.equal(order.status, 'new');
   assert.equal(order.items.length, 2);
 
   assert.ok(whatsapp.url.startsWith('https://wa.me/919667623123?text='));
   assert.ok(whatsapp.message.includes(order.order_reference));
+  assert.ok(whatsapp.message.includes('UPI QR Payment'));
   assert.ok(whatsapp.message.includes('Pending Cafe Confirmation'));
 });
 
