@@ -6,6 +6,7 @@ const env = require('./config/env');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const { uploadDir } = require('./middleware/uploadMiddleware');
+const { ensureDatabaseSeeded } = require('./utils/seedDb');
 const publicRoutes = require('./routes/publicRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 
@@ -52,6 +53,16 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use('/uploads', express.static(uploadDir));
 
 app.use('/api', apiLimiter);
+app.use('/api', async (req, res, next) => {
+  try {
+    if (env.nodeEnv !== 'test') {
+      await ensureDatabaseSeeded();
+    }
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+});
 app.use('/api', publicRoutes);
 app.use('/api/admin', adminRoutes);
 

@@ -99,6 +99,30 @@ async function seedDatabase() {
   console.log('[Seed] Firebase Firestore seeding finished.');
 }
 
+async function ensureDatabaseSeeded() {
+  if (!bootstrapPromise) {
+    bootstrapPromise = (async () => {
+      initFirebase();
+      const db = getDb();
+      const [catSnap, adminSnap] = await Promise.all([
+        db.collection('categories').limit(1).get(),
+        db.collection('admins').limit(1).get(),
+      ]);
+
+      if (catSnap.empty || adminSnap.empty) {
+        await seedDatabase();
+      }
+    })().catch((err) => {
+      bootstrapPromise = null;
+      throw err;
+    });
+  }
+
+  return bootstrapPromise;
+}
+
+let bootstrapPromise = null;
+
 if (require.main === module) {
   seedDatabase()
     .then(() => process.exit(0))
@@ -108,4 +132,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { seedDatabase };
+module.exports = { seedDatabase, ensureDatabaseSeeded };
