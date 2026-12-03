@@ -1,0 +1,15 @@
+.git
+.vercel
+.env
+.env.local
+**/.env
+**/.env.local
+**/.env.*.local
+**/node_modules
+client/dist
+client/tests
+server/data
+server/tests
+server/uploads/products/*
+!server/uploads/products/.gitkeep
+**/.DS_Store
