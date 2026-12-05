@@ -1259,18 +1259,31 @@
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: #25d366;
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 24px rgba(31, 138, 76, 0.35);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  border: 1.5px solid rgba(37, 211, 102, 0.28);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-shadow:
+    0 8px 22px rgba(65, 31, 6, 0.16),
+    0 2px 8px rgba(37, 211, 102, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .floating-whatsapp-btn:hover {
   transform: translateY(-2px) scale(1.04);
-  background: #1fb85a;
-  box-shadow: 0 12px 28px rgba(31, 138, 76, 0.45);
+  border-color: rgba(37, 211, 102, 0.55);
+  box-shadow:
+    0 12px 26px rgba(65, 31, 6, 0.2),
+    0 4px 12px rgba(37, 211, 102, 0.3);
+}
+
+.floating-whatsapp-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .footer-heading {
@@ -1299,6 +1312,7 @@
 .footer-bottom {
   border-top: 1px solid var(--cc-border-strong);
   padding-top: 1.2rem;
+  padding-right: 4.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1819,11 +1833,16 @@
     padding: 2.2rem 0 4.8rem;
   }
 
+  .footer-bottom {
+    padding-right: 0;
+  }
+
   .floating-whatsapp-btn {
     right: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     width: 50px;
     height: 50px;
+    padding: 9px;
   }
 }
 
