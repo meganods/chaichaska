@@ -109,6 +109,7 @@ export default function ContactPage() {
                 <div>
                   <strong>Hours</strong>
                   <div style={{ color: 'var(--cc-text-muted)' }}>{BRAND.hours}</div>
+                  <div style={{ color: 'var(--cc-text-muted)' }}>{BRAND.openDays}</div>
                 </div>
               </div>
             </div>

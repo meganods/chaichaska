@@ -1,4 +1,4 @@
-import { Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Clock, Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BRAND } from '../data/brandInfo';
 
 export default function Footer() {
@@ -54,7 +54,13 @@ export default function Footer() {
                   {BRAND.instagramHandle}
                 </a>
               </li>
-              <li>{BRAND.hours}</li>
+              <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
+                <Clock size={17} style={{ flexShrink: 0, marginTop: '3px', color: 'var(--cc-espresso)' }} />
+                <div>
+                  <div>{BRAND.hours}</div>
+                  <div>{BRAND.openDays}</div>
+                </div>
+              </li>
             </ul>
           </div>
         </div>

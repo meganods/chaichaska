@@ -17,16 +17,27 @@ export function buildMenuStats(sections = []) {
   return { countsBySlug, totalCount, featuredCount };
 }
 
+export function parseCategorySlugs(activeCategory = 'all') {
+  if (!activeCategory || activeCategory === 'all' || activeCategory === 'featured') {
+    return [];
+  }
+  return String(activeCategory)
+    .split(',')
+    .map((slug) => slug.trim())
+    .filter(Boolean);
+}
+
 export function filterMenuSections(sections = [], activeCategory = 'all', searchTerm = '') {
   const term = String(searchTerm || '').trim().toLowerCase();
   const isFeaturedView = activeCategory === 'featured' && !term;
+  const selectedSlugs = parseCategorySlugs(activeCategory);
 
   return sections
     .filter((section) => {
-      if (activeCategory === 'all' || activeCategory === 'featured') {
+      if (selectedSlugs.length === 0) {
         return true;
       }
-      return section.slug === activeCategory;
+      return selectedSlugs.includes(section.slug);
     })
     .map((section) => {
       const matchedItems = (section.items || []).filter((item) => {

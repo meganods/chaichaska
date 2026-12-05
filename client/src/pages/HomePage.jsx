@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, Search } from 'lucide-react';
-import { BRAND } from '../data/brandInfo';
+import { BRAND, PROMO_BANNERS } from '../data/brandInfo';
 import { api } from '../services/api';
 import { buildMenuStats, filterMenuSections } from '../services/menuHelpers';
 import CategoryFilterSidebar from '../components/CategoryFilterSidebar';
 import ProductCard from '../components/ProductCard';
+import PromoBannerCarousel from '../components/PromoBannerCarousel';
 
 export default function HomePage() {
   const [menuSections, setMenuSections] = useState([]);
@@ -13,6 +14,7 @@ export default function HomePage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const menuSectionRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,6 +46,13 @@ export default function HomePage() {
     () => filterMenuSections(menuSections, activeCategory, searchTerm),
     [menuSections, activeCategory, searchTerm]
   );
+
+  const handleBannerSelect = (banner) => {
+    if (!banner?.categorySlug) return;
+    setSearchTerm('');
+    setActiveCategory(banner.categorySlug);
+    menuSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <>
@@ -82,7 +91,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="menu-browser" className="section">
+      <PromoBannerCarousel
+        banners={PROMO_BANNERS}
+        intervalMs={3000}
+        onSelectCategory={handleBannerSelect}
+      />
+
+      <section id="menu-browser" ref={menuSectionRef} className="section">
         <div className="container">
           <div className="menu-layout">
             <CategoryFilterSidebar

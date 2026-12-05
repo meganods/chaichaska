@@ -1,4 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react';
+import { parseCategorySlugs } from '../services/menuHelpers';
 
 /**
  * Reusable left-hand vertical category filter sidebar for Menu and Home pages.
@@ -11,6 +12,8 @@ export default function CategoryFilterSidebar({
   totalCount = 0,
   leadingOptions = [],
 }) {
+  const selectedSlugs = parseCategorySlugs(activeCategory);
+
   return (
     <aside className="category-sidebar" aria-label="Menu category filter">
       <div className="category-sidebar-header">
@@ -48,13 +51,14 @@ export default function CategoryFilterSidebar({
 
         {categories.map((cat) => {
           const count = countsBySlug[cat.slug] ?? 0;
+          const isSelected = selectedSlugs.includes(cat.slug);
           return (
             <button
               key={cat.id}
               type="button"
               role="tab"
-              aria-selected={activeCategory === cat.slug}
-              className={`category-filter-btn ${activeCategory === cat.slug ? 'active' : ''}`}
+              aria-selected={isSelected}
+              className={`category-filter-btn ${isSelected ? 'active' : ''}`}
               onClick={() => onSelect(cat.slug)}
             >
               <span className="category-filter-label">{cat.name}</span>

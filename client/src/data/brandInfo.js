@@ -9,10 +9,11 @@ export const BRAND = {
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '919667623123').replace(/\D/g, ''),
   upiId: 'paytm.s2sp1xe@pty',
   upiPayeeName: 'Chai Chaska',
-  website: 'chaichaska.co.in',
+  website: 'chaichaska.online',
   instagramHandle: '@chaichaska_gcc',
   instagramUrl: 'https://www.instagram.com/chaichaska_gcc/',
-  hours: 'Daily: 10:00 AM – 10:30 PM',
+  hours: 'Daily Timing: 10:00 AM – 7:00 PM',
+  openDays: 'Open: Monday – Sunday (7 days open)',
   tickerItems: [
     'TEA',
     'COFFEE',
@@ -28,6 +29,44 @@ export const BRAND = {
     'SHAKES',
   ],
 };
+
+export const PROMO_BANNERS = [
+  {
+    id: 'chai-combo',
+    image: '/images/banners/01_Chai_Combo.webp',
+    alt: 'Chai Chaska — Adrak-Elaichi Chai ₹20 and Chai + Namkeen + Biscuit Combo ₹40',
+    categorySlug: 'tea',
+    categoryLabel: 'Tea & Chai Combos',
+  },
+  {
+    id: 'thali-rice',
+    image: '/images/banners/02_Thali_and_Rice.webp',
+    alt: 'Chai Chaska — Ghar Jaisa Lunch: Rice Combo ₹70, Normal Thali ₹90, Special Thali ₹120',
+    categorySlug: 'thali,combos',
+    categoryLabel: 'Thali & Rice Combos',
+  },
+  {
+    id: 'tawa-parathas',
+    image: '/images/banners/03_Tawa_Parathas.webp',
+    alt: 'Chai Chaska — Garma-Garam Parathas: Aloo Paratha ₹60, Mix ₹80, Paneer ₹100',
+    categorySlug: 'parathas',
+    categoryLabel: 'Tawa Parathas',
+  },
+  {
+    id: 'burger-pizza',
+    image: '/images/banners/04_Burger_and_Pizza.webp',
+    alt: 'Chai Chaska — Burger or Pizza: Aloo Tikki Burger ₹59, Double Loaded ₹79, Pizza ₹159',
+    categorySlug: 'burgers,pizza',
+    categoryLabel: 'Burgers & Pizza',
+  },
+  {
+    id: 'coffee-lassi-shakes',
+    image: '/images/banners/05_Coffee_Lassi_Shakes.webp',
+    alt: 'Chai Chaska — Cold Coffee ₹70, Lassi from ₹60, Shakes ₹90',
+    categorySlug: 'special-coffee,lassi,shakes',
+    categoryLabel: 'Cold Coffee, Lassi & Shakes',
+  },
+];
 
 export const GALLERY_ITEMS = [
   {
