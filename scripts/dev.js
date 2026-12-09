@@ -66,7 +66,7 @@ function terminateChild(child, signal) {
     if (isWindows) {
       spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' });
     } else {
-      process.kill(-child.pid, signal);
+      child.kill(signal);
     }
   } catch (err) {
     if (err.code !== 'ESRCH') {
@@ -107,7 +107,7 @@ function main() {
     const label = useColor ? `${svc.color}[${svc.name}]${resetColor}` : `[${svc.name}]`;
     const child = spawn(npmCmd, ['--prefix', svc.dir, 'run', 'dev'], {
       cwd: rootDir,
-      detached: !isWindows,
+      detached: false,
       shell: isWindows,
       stdio: ['ignore', 'pipe', 'pipe'],
       env: process.env,

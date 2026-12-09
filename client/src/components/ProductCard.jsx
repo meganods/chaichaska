@@ -40,12 +40,10 @@ export default function ProductCard({ product }) {
           className={mediaClass}
           onError={() => setImgFailed(true)}
         />
-        {product.badge && <span className="product-badge">{product.badge}</span>}
         <span className="veg-mark" title="Pure Vegetarian" aria-label="Vegetarian" />
       </div>
 
       <div className="product-body">
-        <div className="product-cat">{product.category_name}</div>
         <h3 className="product-name">{product.name}</h3>
 
         <div className="product-footer">

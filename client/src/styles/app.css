@@ -74,6 +74,15 @@
   color: var(--cc-espresso-deep);
 }
 
+.brand-tm {
+  font-size: 0.44em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  vertical-align: super;
+  margin-left: 0.14em;
+  line-height: 0;
+}
+
 .brand-tagline {
   font-family: var(--font-script);
   font-size: 0.78rem;
@@ -212,30 +221,7 @@
   font-size: 0.84rem;
 }
 
-/* ========== HERO SECTION (WHITE, BUTTER-CREAM & DARK COCOA) ========== */
-.hero {
-  background:
-    radial-gradient(circle at 82% 20%, rgba(253, 232, 203, 0.78), transparent 46%),
-    radial-gradient(circle at 12% 75%, rgba(251, 228, 194, 0.6), transparent 50%),
-    linear-gradient(160deg, #ffffff 0%, #fff8ec 54%, #fde8cb 100%);
-  color: var(--cc-espresso);
-  padding: 3.6rem 0 4rem;
-  position: relative;
-  overflow: hidden;
-  border-bottom: 2px solid var(--cc-border-strong);
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.12fr 1fr;
-  gap: 2.5rem;
-  align-items: center;
-}
-
-.hero-copy {
-  padding-top: 2.25rem;
-}
-
+/* ========== HERO & BANNER TYPOGRAPHY ========== */
 .hero-script {
   font-family: var(--font-script);
   font-size: 0.9rem;
@@ -244,100 +230,6 @@
   text-transform: uppercase;
   color: var(--cc-chai-brown);
   margin: 0 0 0.55rem;
-}
-
-.hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.15rem, 3.85vw, 3.15rem);
-  font-weight: 700;
-  line-height: 1.14;
-  margin: 0;
-  color: var(--cc-espresso-deep);
-}
-
-.hero-subtitle {
-  font-size: 1.05rem;
-  color: var(--cc-text-muted);
-  max-width: 56ch;
-  margin: 0 0 1.5rem;
-}
-
-.hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-bottom: 1.75rem;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  padding: 0.42rem 0.92rem;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.92);
-  border: 1.5px solid var(--cc-border-strong);
-  color: var(--cc-espresso);
-  font-size: 0.84rem;
-  font-weight: 800;
-  box-shadow: 0 3px 10px rgba(65, 31, 6, 0.05);
-}
-
-.hero-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  align-items: center;
-}
-
-.hero-visual-card {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  border: 2px solid var(--cc-border-strong);
-  border-radius: var(--radius-lg);
-  padding: 1.35rem;
-  text-align: center;
-  box-shadow: var(--cc-shadow-lg);
-}
-
-.hero-spread-img {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-  border: 2.5px solid var(--cc-espresso);
-  box-shadow:
-    0 0 0 3px var(--cc-parchment),
-    0 10px 24px rgba(65, 31, 6, 0.16);
-  margin: 0 auto 1.05rem;
-}
-
-.hero-seal-img {
-  width: 215px;
-  height: 215px;
-  margin: 0 auto 1.15rem;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid var(--cc-espresso);
-  box-shadow:
-    0 0 0 4px var(--cc-parchment),
-    0 14px 32px rgba(65, 31, 6, 0.18);
-}
-
-.hero-location-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  max-width: 100%;
-  text-align: left;
-  line-height: 1.35;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--cc-espresso);
-  background: var(--cc-cream-soft);
-  padding: 0.55rem 0.95rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--cc-border-strong);
 }
 
 .ticker-bar {
@@ -363,9 +255,14 @@
   color: var(--cc-chai-brown);
 }
 
-/* ========== PROMO BANNER CAROUSEL ========== */
+/* ========== PROMO BANNER HERO CAROUSEL ========== */
 .promo-banner-section {
-  padding: 1.85rem 0 0.25rem;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(253, 232, 203, 0.78), transparent 46%),
+    radial-gradient(circle at 12% 75%, rgba(251, 228, 194, 0.6), transparent 50%),
+    linear-gradient(160deg, #ffffff 0%, #fff8ec 54%, #fde8cb 100%);
+  padding: 1.45rem 0 1.65rem;
+  border-bottom: 2px solid var(--cc-border-strong);
 }
 
 .promo-carousel-card {
@@ -502,6 +399,10 @@
   scroll-margin-top: 104px;
 }
 
+#menu-browser.section {
+  padding-top: 2.15rem;
+}
+
 /* ========== SECTIONS & CARDS ========== */
 .section {
   padding: 3.5rem 0;
@@ -580,7 +481,6 @@
   gap: 1.5rem;
 }
 
-.hero-grid > *,
 .grid-3 > *,
 .grid-4 > *,
 .grid-2 > *,
@@ -791,22 +691,6 @@
   transform: scale(1.04);
 }
 
-.product-badge {
-  position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  background: var(--cc-parchment);
-  color: var(--cc-espresso-deep);
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.26rem 0.68rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--cc-espresso);
-  box-shadow: 0 3px 10px rgba(65, 31, 6, 0.12);
-}
-
 .veg-mark {
   position: absolute;
   top: 0.65rem;
@@ -833,15 +717,6 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-}
-
-.product-cat {
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--cc-chai-brown);
-  font-weight: 800;
-  margin-bottom: 0.25rem;
 }
 
 .product-name {
@@ -1540,19 +1415,10 @@
     padding: 2.35rem 0;
   }
 
-  .hero {
-    padding: 1.75rem 0 2.15rem;
+  #menu-browser.section {
+    padding-top: 1.5rem;
   }
 
-  .hero-copy {
-    padding-top: 0;
-  }
-
-  .hero-title {
-    font-size: clamp(1.68rem, 6.2vw, 2.25rem);
-  }
-
-  .hero-grid,
   .grid-2,
   .footer-grid,
   .menu-layout,
@@ -1565,10 +1431,6 @@
   .menu-content .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-  }
-
-  .hero-visual-card {
-    padding: 1rem;
   }
 
   .rewards-card {
@@ -1655,12 +1517,8 @@
     gap: 0.38rem;
   }
 
-  .hero {
-    padding: 1.35rem 0 1.65rem;
-  }
-
   .promo-banner-section {
-    padding: 1.1rem 0 0.25rem;
+    padding: 0.9rem 0 1.15rem;
   }
 
   .promo-carousel-card {
@@ -1686,13 +1544,12 @@
     scroll-margin-top: 90px;
   }
 
-  .hero-script {
-    font-size: 0.78rem;
+  #menu-browser.section {
+    padding-top: 1.25rem;
   }
 
-  .hero-location-pill {
-    font-size: 0.8rem;
-    padding: 0.48rem 0.72rem;
+  .hero-script {
+    font-size: 0.78rem;
   }
 
   .page-banner {
@@ -1725,13 +1582,6 @@
     gap: 0.72rem;
   }
 
-  .product-badge {
-    top: 0.42rem;
-    left: 0.42rem;
-    font-size: 0.62rem;
-    padding: 0.18rem 0.46rem;
-  }
-
   .veg-mark {
     top: 0.42rem;
     right: 0.42rem;
@@ -1746,11 +1596,6 @@
 
   .product-body {
     padding: 0.72rem 0.75rem 0.85rem;
-  }
-
-  .product-cat {
-    font-size: 0.65rem;
-    margin-bottom: 0.15rem;
   }
 
   .product-name {

@@ -14,7 +14,10 @@ export default function Footer() {
                 className="brand-seal"
               />
               <div>
-                <div className="brand-title">{BRAND.name}</div>
+                <div className="brand-title">
+                  {BRAND.name}
+                  <sup className="brand-tm">TM</sup>
+                </div>
                 <div className="brand-tagline">{BRAND.tagline} ♡</div>
               </div>
             </div>

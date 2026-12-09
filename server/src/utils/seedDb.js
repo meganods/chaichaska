@@ -4,6 +4,11 @@ const { initFirebase, getDb } = require('../config/firebase');
 const { SEED_CATEGORIES, SEED_PRODUCTS } = require('./seedData');
 const adminModel = require('../models/adminModel');
 
+const LEGACY_PRODUCT_NAMES = {
+  'normal-tea-adrak-elaichi': 'Normal Tea (Adrak + Elaichi)',
+  'tea-namkeen-biscuit-combo': 'Tea + Namkeen + Biscuit Combo',
+};
+
 async function seedDatabase() {
   initFirebase();
   const db = getDb();
@@ -44,6 +49,18 @@ async function seedDatabase() {
       await ref.set(record);
       categoryMap.set(cat.slug, record);
       console.log(`[Seed] Added category: ${cat.name}`);
+    } else {
+      const existingCat = categoryMap.get(cat.slug);
+      if (
+        cat.slug === 'bread-and-more' &&
+        existingCat.note === 'Best paired with Normal Tea or Hot Coffee' &&
+        existingCat.note !== cat.note
+      ) {
+        await db.collection('categories').doc(existingCat.id).update({
+          note: cat.note,
+          updated_at: now,
+        });
+      }
     }
   }
 
@@ -80,18 +97,30 @@ async function seedDatabase() {
       };
       await ref.set(record);
       console.log(`[Seed] Added product: ${prod.name} (₹${prod.price})`);
-    } else if (prod.image_url) {
+    } else {
       const current = existingDoc.data();
-      const usesSeedManagedAsset =
-        !current.image_url ||
-        current.image_url.startsWith('/images/categories/') ||
-        current.image_url.startsWith('/images/products/');
-      if (usesSeedManagedAsset && current.image_url !== prod.image_url) {
+      const updates = {};
+
+      if (LEGACY_PRODUCT_NAMES[prod.slug] === current.name && current.name !== prod.name) {
+        updates.name = prod.name;
+      }
+
+      if (prod.image_url) {
+        const usesSeedManagedAsset =
+          !current.image_url ||
+          current.image_url.startsWith('/images/categories/') ||
+          current.image_url.startsWith('/images/products/');
+        if (usesSeedManagedAsset && current.image_url !== prod.image_url) {
+          updates.image_url = prod.image_url;
+        }
+      }
+
+      if (Object.keys(updates).length > 0) {
         await existingDoc.ref.update({
-          image_url: prod.image_url,
+          ...updates,
           updated_at: now,
         });
-        console.log(`[Seed] Updated image for: ${prod.name} -> ${prod.image_url}`);
+        console.log(`[Seed] Synced seeded product: ${prod.name}`);
       }
     }
   }

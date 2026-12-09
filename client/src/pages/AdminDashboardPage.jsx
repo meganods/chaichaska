@@ -269,7 +269,9 @@ export default function AdminDashboardPage() {
             className="brand-seal"
           />
           <div>
-            <div className="brand-title">Chai Chaska</div>
+            <div className="brand-title">
+              Chai Chaska<sup className="brand-tm">TM</sup>
+            </div>
             <div className="brand-tagline">Admin Console</div>
           </div>
         </div>

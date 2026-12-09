@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
- * Full-width promotional banner carousel placed below the hero.
+ * Full-width promotional hero banner carousel at the top of the storefront.
  * Auto-rotates every 3 seconds, supports touch swipe and keyboard arrows,
  * and filters the menu to the clicked banner's category.
  */

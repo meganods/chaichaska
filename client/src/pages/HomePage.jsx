@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapPin, Search } from 'lucide-react';
-import { BRAND, PROMO_BANNERS } from '../data/brandInfo';
+import { Search } from 'lucide-react';
+import { PROMO_BANNERS } from '../data/brandInfo';
 import { api } from '../services/api';
 import { buildMenuStats, filterMenuSections } from '../services/menuHelpers';
 import CategoryFilterSidebar from '../components/CategoryFilterSidebar';
@@ -56,40 +56,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <p className="hero-script">Har Sip Mein Chaska ♡</p>
-            <h1 className="hero-title">
-              Good Food, Good Mood
-              <br />
-              — Freshly Made With Love.
-            </h1>
-          </div>
-
-          <div className="hero-visual-card">
-            <img
-              src="/images/chai-chaska-spread.jpg"
-              alt="Chai Chaska Café Spread — Chai, Shakes, Maggi & Sandwiches"
-              className="hero-spread-img"
-            />
-            <div
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '1.25rem',
-                fontWeight: 700,
-                marginBottom: '0.5rem',
-              }}
-            >
-              Visit Chai Chaska Café
-            </div>
-            <div className="hero-location-pill">
-              <MapPin size={16} color="var(--cc-espresso)" style={{ flexShrink: 0 }} />
-              <span>{BRAND.address}</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <h1 className="sr-only">Chai Chaska — Har Sip Mein Chaska Café &amp; Online Menu</h1>
 
       <PromoBannerCarousel
         banners={PROMO_BANNERS}

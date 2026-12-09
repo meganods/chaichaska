@@ -83,7 +83,7 @@ const SEED_CATEGORIES = [
     name: 'Bread & More',
     slug: 'bread-and-more',
     description: 'Chai-time classics made to dip and savor.',
-    note: 'Best paired with Normal Tea or Hot Coffee',
+    note: 'Best paired with Masala Tea or Hot Coffee',
     display_order: 11,
     is_active: true,
   },
@@ -101,7 +101,7 @@ const SEED_PRODUCTS = [
   // Tea
   {
     category_slug: 'tea',
-    name: 'Normal Tea (Adrak + Elaichi)',
+    name: 'Masala Tea',
     slug: 'normal-tea-adrak-elaichi',
     description: 'Our signature kulhad-inspired masala chai brewed with fresh crushed ginger and aromatic cardamom.',
     price: 20,
@@ -123,7 +123,7 @@ const SEED_PRODUCTS = [
   },
   {
     category_slug: 'tea',
-    name: 'Tea + Namkeen + Biscuit Combo',
+    name: 'Tea Combo',
     slug: 'tea-namkeen-biscuit-combo',
     description: 'Piping hot Adrak Elaichi Chai served with crispy namkeen and classic chai biscuits.',
     price: 40,
