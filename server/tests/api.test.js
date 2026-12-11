@@ -404,3 +404,93 @@ test('7. Admin logout revokes JWT token', async () => {
   const afterLogout = await apiRequest('/admin/dashboard', { token: adminToken });
   assert.equal(afterLogout.status, 401);
 });
+
+test('8. Deterministic seeded IDs, stale cart fallback, and strict name/phone/office validation', async () => {
+  // Re-seeding stays idempotent with deterministic prod-<slug> IDs
+  await seedDatabase();
+  const menuRes = await apiRequest('/menu');
+  assert.equal(menuRes.status, 200);
+  const greenTea = menuRes.json.data.products.find((p) => p.slug === 'green-tea');
+  assert.equal(greenTea.id, 'prod-green-tea');
+
+  // Invalid name ("2222"), phone with letters ("65657677667jhjmjm"), and invalid office ("bhny") rejected
+  const invalidNameRes = await apiRequest('/orders', {
+    method: 'POST',
+    body: {
+      customer_name: '2222',
+      customer_phone: '9876543210',
+      items: [{ productId: greenTea.id, quantity: 1 }],
+    },
+  });
+  assert.equal(invalidNameRes.status, 400);
+
+  const invalidPhoneRes = await apiRequest('/orders', {
+    method: 'POST',
+    body: {
+      customer_name: 'Aarav Sharma',
+      customer_phone: '65657677667jhjmjm',
+      items: [{ productId: greenTea.id, quantity: 1 }],
+    },
+  });
+  assert.equal(invalidPhoneRes.status, 400);
+
+  const elevenDigitPhoneRes = await apiRequest('/orders', {
+    method: 'POST',
+    body: {
+      customer_name: 'Aarav Sharma',
+      customer_phone: '65657677667',
+      items: [{ productId: greenTea.id, quantity: 1 }],
+    },
+  });
+  assert.equal(elevenDigitPhoneRes.status, 400);
+
+  const invalidOfficeRes = await apiRequest('/orders', {
+    method: 'POST',
+    body: {
+      customer_name: 'Aarav Sharma',
+      customer_phone: '9876543210',
+      office_number: 'bhny',
+      items: [{ productId: greenTea.id, quantity: 1 }],
+    },
+  });
+  assert.equal(invalidOfficeRes.status, 400);
+
+  // Stale old random cart ID with product name still resolves cleanly and computes server price
+  const staleIdFallbackRes = await apiRequest('/orders', {
+    method: 'POST',
+    body: {
+      customer_name: 'Riya Gupta',
+      customer_phone: '+91 98765-43210',
+      office_number: 'TF-42',
+      payment_method: 'upi_qr',
+      items: [{ productId: 'c9809bcc788f4e9f9f7b', name: 'Green Tea', quantity: 2, price: 1 }],
+    },
+  });
+  assert.equal(staleIdFallbackRes.status, 201);
+  assert.equal(staleIdFallbackRes.json.data.order.customer_phone, '9876543210');
+  assert.equal(staleIdFallbackRes.json.data.order.total_amount, 60);
+
+  // Non-existent item rejects with friendly name message (not raw hex ID)
+  const missingItemRes = await apiRequest('/orders', {
+    method: 'POST',
+    body: {
+      customer_name: 'Riya Gupta',
+      customer_phone: '9876543210',
+      items: [{ productId: 'c9809bcc788f4e9f9f7b', name: 'Imaginary Item', quantity: 1 }],
+    },
+  });
+  assert.equal(missingItemRes.status, 400);
+  assert.match(missingItemRes.json.error.message, /Imaginary Item/);
+  assert.doesNotMatch(missingItemRes.json.error.message, /c9809bcc788f4e9f9f7b/);
+
+  // Contact form also enforces name & phone validation
+  const badContact = await apiRequest('/contact', {
+    method: 'POST',
+    body: {
+      name: '2222',
+      phone: '65657677667jhjmjm',
+      message: 'Need 20 cups of masala tea.',
+    },
+  });
+  assert.equal(badContact.status, 400);
+});

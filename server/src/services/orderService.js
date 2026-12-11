@@ -1,18 +1,21 @@
 const orderModel = require('../models/orderModel');
-const { sanitizeText, validatePhone } = require('../utils/validators');
-const { ValidationError } = require('../utils/errors');
+const {
+  sanitizeText,
+  validateCustomerName,
+  validateOfficeNumber,
+  validatePhone,
+} = require('../utils/validators');
 const { buildWhatsAppUrl } = require('../utils/whatsapp');
 
 const ALLOWED_PAYMENT_METHODS = ['upi_qr', 'pay_at_cafe'];
 
 async function placeCustomerOrder(payload) {
-  const customerName = sanitizeText(payload.customer_name || payload.customerName, 120);
-  if (customerName.length < 2) {
-    throw new ValidationError('Please enter your name (at least 2 characters).');
-  }
-
+  const customerName = validateCustomerName(
+    payload.customer_name || payload.customerName,
+    'Your name'
+  );
   const customerPhone = validatePhone(payload.customer_phone || payload.customerPhone);
-  const officeNumber = sanitizeText(payload.office_number || payload.officeNumber || '', 80);
+  const officeNumber = validateOfficeNumber(payload.office_number || payload.officeNumber || '');
   const instructions = sanitizeText(payload.instructions || payload.notes || '', 500);
   const rawPaymentMethod = sanitizeText(
     payload.payment_method || payload.paymentMethod || 'pay_at_cafe',

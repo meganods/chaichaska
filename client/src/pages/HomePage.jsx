@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { PROMO_BANNERS } from '../data/brandInfo';
 import { api } from '../services/api';
+import { useCart } from '../services/CartContext';
 import { buildMenuStats, filterMenuSections } from '../services/menuHelpers';
 import CategoryFilterSidebar from '../components/CategoryFilterSidebar';
 import ProductCard from '../components/ProductCard';
@@ -15,6 +16,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const menuSectionRef = useRef(null);
+  const { syncWithProducts } = useCart();
 
   useEffect(() => {
     let cancelled = false;
@@ -24,6 +26,9 @@ export default function HomePage() {
         if (!cancelled) {
           setMenuSections(res.data.sections || []);
           setCategories(res.data.categories || []);
+          if (Array.isArray(res.data.products)) {
+            syncWithProducts(res.data.products);
+          }
         }
       })
       .catch((err) => {
@@ -35,7 +40,7 @@ export default function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [syncWithProducts]);
 
   const { countsBySlug, totalCount } = useMemo(
     () => buildMenuStats(menuSections),

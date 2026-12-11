@@ -39,7 +39,7 @@ async function seedDatabase() {
 
   for (const cat of SEED_CATEGORIES) {
     if (!categoryMap.has(cat.slug)) {
-      const ref = db.collection('categories').doc();
+      const ref = db.collection('categories').doc(`cat-${cat.slug}`);
       const record = {
         id: ref.id,
         ...cat,
@@ -77,7 +77,7 @@ async function seedDatabase() {
     if (!existingDoc) {
       const category = categoryMap.get(prod.category_slug);
       if (!category) continue;
-      const ref = db.collection('products').doc();
+      const ref = db.collection('products').doc(`prod-${prod.slug}`);
       const record = {
         id: ref.id,
         category_id: category.id,
@@ -133,12 +133,13 @@ async function ensureDatabaseSeeded() {
     bootstrapPromise = (async () => {
       initFirebase();
       const db = getDb();
-      const [catSnap, adminSnap] = await Promise.all([
+      const [catSnap, prodSnap, adminSnap] = await Promise.all([
         db.collection('categories').limit(1).get(),
+        db.collection('products').limit(1).get(),
         db.collection('admins').limit(1).get(),
       ]);
 
-      if (catSnap.empty || adminSnap.empty) {
+      if (catSnap.empty || prodSnap.empty || adminSnap.empty) {
         await seedDatabase();
       }
     })().catch((err) => {

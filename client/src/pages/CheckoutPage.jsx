@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { scrollToTopInstant } from '../components/ScrollToTop';
 import {
@@ -15,10 +15,17 @@ import {
 import { api } from '../services/api';
 import { useCart } from '../services/CartContext';
 import { formatINR } from '../services/cartStorage';
+import {
+  normalizePhoneInput,
+  validateCheckoutForm,
+  validateCustomerName,
+  validateOfficeNumber,
+  validatePhone,
+} from '../services/validators';
 import { BRAND } from '../data/brandInfo';
 
 export default function CheckoutPage() {
-  const { items, subtotal, updateQuantity, removeItem, clearCart } = useCart();
+  const { items, subtotal, updateQuantity, removeItem, clearCart, syncWithProducts } = useCart();
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -31,7 +38,31 @@ export default function CheckoutPage() {
   const copyTimerRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submittedOrder, setSubmittedOrder] = useState(null);
+
+  const unavailableItems = useMemo(
+    () => items.filter((item) => item.unavailable),
+    [items]
+  );
+
+  useEffect(() => {
+    if (submittedOrder || items.length === 0) return undefined;
+    let cancelled = false;
+    api
+      .getProducts({ available: 'all' })
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.data)) {
+          syncWithProducts(res.data);
+        }
+      })
+      .catch(() => {
+        // Keep current tray if offline/temporary API error; server validates on submit
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [submittedOrder, items.length, syncWithProducts]);
 
   useLayoutEffect(() => {
     if (submittedOrder) {
@@ -39,22 +70,79 @@ export default function CheckoutPage() {
     }
   }, [submittedOrder]);
 
+  const validateSingleField = (field, rawValue) => {
+    let result = { valid: true, error: '' };
+    if (field === 'customerName') result = validateCustomerName(rawValue);
+    if (field === 'customerPhone') result = validatePhone(rawValue);
+    if (field === 'officeNumber') result = validateOfficeNumber(rawValue);
+    setFieldErrors((prev) => {
+      if (result.valid) {
+        if (!prev[field]) return prev;
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      }
+      return { ...prev, [field]: result.error };
+    });
+  };
+
+  const focusField = (fieldName) => {
+    const idMap = {
+      customerName: 'checkout-name',
+      customerPhone: 'checkout-phone',
+      officeNumber: 'checkout-office',
+    };
+    const el = document.getElementById(idMap[fieldName]);
+    if (el) {
+      el.focus();
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
     if (items.length === 0) return;
 
+    if (unavailableItems.length > 0) {
+      setError(
+        `Please remove unavailable item(s) from your tray first: ${unavailableItems
+          .map((item) => item.name)
+          .join(', ')}.`
+      );
+      return;
+    }
+
+    const validation = validateCheckoutForm({
+      customerName,
+      customerPhone,
+      officeNumber,
+    });
+
+    if (!validation.valid) {
+      setFieldErrors(validation.errors);
+      setError('Please fix the highlighted customer details before submitting your order.');
+      const firstInvalid = ['customerName', 'customerPhone', 'officeNumber'].find(
+        (key) => validation.errors[key]
+      );
+      if (firstInvalid) focusField(firstInvalid);
+      return;
+    }
+
     setSubmitting(true);
     setError('');
+    setFieldErrors({});
 
     try {
       const payload = {
-        customer_name: customerName,
-        customer_phone: customerPhone,
-        office_number: officeNumber,
+        customer_name: validation.values.customerName,
+        customer_phone: validation.values.customerPhone,
+        office_number: validation.values.officeNumber,
         payment_method: paymentMethod,
         instructions,
         items: items.map((item) => ({
           productId: item.id,
+          slug: item.slug || '',
+          name: item.name,
           quantity: item.quantity,
         })),
       };
@@ -345,10 +433,18 @@ export default function CheckoutPage() {
             <div className="grid-2" style={{ alignItems: 'start' }}>
               <div className="form-card">
                 <h2 style={{ fontFamily: 'var(--font-display)', marginTop: 0 }}>Your Tray</h2>
+                {unavailableItems.length > 0 && (
+                  <div className="alert alert-error">
+                    Please remove unavailable item(s) marked below before placing your order.
+                  </div>
+                )}
                 {items.map((item) => (
                   <div key={item.id} className="cart-item-row">
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 700 }}>{item.name}</div>
+                      <div style={{ fontWeight: 700 }}>
+                        {item.name}
+                        {item.unavailable && <span className="unavailable-pill">Unavailable</span>}
+                      </div>
                       <div style={{ fontSize: '0.84rem', color: 'var(--cc-text-muted)' }}>
                         {formatINR(item.price)} each
                       </div>
@@ -416,7 +512,7 @@ export default function CheckoutPage() {
 
                 {error && <div className="alert alert-error">{error}</div>}
 
-                <form className="form-grid" onSubmit={handleSubmitOrder}>
+                <form className="form-grid" onSubmit={handleSubmitOrder} noValidate>
                   <div className="form-group">
                     <label className="form-label" htmlFor="checkout-name">
                       Your Name *
@@ -424,12 +520,26 @@ export default function CheckoutPage() {
                     <input
                       id="checkout-name"
                       name="customerName"
-                      className="form-control"
+                      type="text"
+                      autoComplete="name"
+                      maxLength={80}
+                      className={`form-control${fieldErrors.customerName ? ' is-invalid' : ''}`}
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        setCustomerName(nextVal);
+                        if (fieldErrors.customerName) validateSingleField('customerName', nextVal);
+                      }}
+                      onBlur={(e) => validateSingleField('customerName', e.target.value)}
                       required
+                      aria-invalid={Boolean(fieldErrors.customerName)}
                       placeholder="Enter your name"
                     />
+                    {fieldErrors.customerName && (
+                      <div className="field-error" role="alert">
+                        {fieldErrors.customerName}
+                      </div>
+                    )}
                   </div>
 
                   <div className="form-group">
@@ -439,12 +549,27 @@ export default function CheckoutPage() {
                     <input
                       id="checkout-phone"
                       name="customerPhone"
-                      className="form-control"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      maxLength={16}
+                      className={`form-control${fieldErrors.customerPhone ? ' is-invalid' : ''}`}
                       value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      onChange={(e) => {
+                        const cleaned = normalizePhoneInput(e.target.value);
+                        setCustomerPhone(cleaned);
+                        if (fieldErrors.customerPhone) validateSingleField('customerPhone', cleaned);
+                      }}
+                      onBlur={(e) => validateSingleField('customerPhone', e.target.value)}
                       required
-                      placeholder="e.g. 9876543210"
+                      aria-invalid={Boolean(fieldErrors.customerPhone)}
+                      placeholder="10-digit mobile number (e.g. 9876543210)"
                     />
+                    {fieldErrors.customerPhone && (
+                      <div className="field-error" role="alert">
+                        {fieldErrors.customerPhone}
+                      </div>
+                    )}
                   </div>
 
                   <div className="form-group">
@@ -454,12 +579,24 @@ export default function CheckoutPage() {
                     <input
                       id="checkout-office"
                       name="officeNumber"
-                      className="form-control"
+                      type="text"
+                      className={`form-control${fieldErrors.officeNumber ? ' is-invalid' : ''}`}
                       value={officeNumber}
-                      onChange={(e) => setOfficeNumber(e.target.value)}
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        setOfficeNumber(nextVal);
+                        if (fieldErrors.officeNumber) validateSingleField('officeNumber', nextVal);
+                      }}
+                      onBlur={(e) => validateSingleField('officeNumber', e.target.value)}
                       maxLength={80}
+                      aria-invalid={Boolean(fieldErrors.officeNumber)}
                       placeholder="e.g. TF-42, 3rd Floor (for office delivery)"
                     />
+                    {fieldErrors.officeNumber && (
+                      <div className="field-error" role="alert">
+                        {fieldErrors.officeNumber}
+                      </div>
+                    )}
                   </div>
 
                   <div className="form-group">

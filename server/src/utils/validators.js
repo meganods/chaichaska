@@ -53,13 +53,64 @@ function validateEmail(email) {
   return clean;
 }
 
-function validatePhone(phone) {
-  const raw = sanitizeText(phone, 25);
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 15) {
-    throw new ValidationError('Please provide a valid 10 to 15 digit phone number.');
+function validateCustomerName(name, label = 'Your name') {
+  const clean = sanitizeText(name, 120).replace(/\s+/g, ' ');
+  if (clean.length < 2 || clean.length > 80) {
+    throw new ValidationError(`${label} must be between 2 and 80 characters.`);
   }
-  return raw;
+  if (/\d/.test(clean)) {
+    throw new ValidationError('Please enter a valid name using letters only (no numbers).');
+  }
+  if (!/^[\p{L}][\p{L}\p{M} .'-]{1,79}$/u.test(clean) || (clean.match(/\p{L}/gu) || []).length < 2) {
+    throw new ValidationError('Please enter a valid name with at least 2 letters (e.g. Aarav Sharma).');
+  }
+  return clean;
+}
+
+function validatePhone(phone) {
+  const raw = sanitizeText(phone, 30);
+  if (!raw) {
+    throw new ValidationError('Please enter your 10-digit WhatsApp / mobile number.');
+  }
+  if (/[A-Za-z]/.test(raw) || !/^[+\d\s()-]+$/.test(raw)) {
+    throw new ValidationError(
+      'Phone number must contain digits only (letters or special symbols are not allowed).'
+    );
+  }
+
+  const compact = raw.replace(/[\s()-]/g, '');
+  if (compact.startsWith('+')) {
+    if (/^\+91[6-9]\d{9}$/.test(compact)) {
+      return compact.slice(3);
+    }
+    throw new ValidationError(
+      'Please enter a valid 10-digit Indian mobile / WhatsApp number (e.g. 9876543210).'
+    );
+  }
+  if (/^91[6-9]\d{9}$/.test(compact)) {
+    return compact.slice(2);
+  }
+  if (/^0[6-9]\d{9}$/.test(compact)) {
+    return compact.slice(1);
+  }
+  if (/^[6-9]\d{9}$/.test(compact)) {
+    return compact;
+  }
+
+  throw new ValidationError(
+    'Please enter a valid 10-digit mobile / WhatsApp number starting with 6, 7, 8, or 9.'
+  );
+}
+
+function validateOfficeNumber(value) {
+  const clean = sanitizeText(value, 80).replace(/\s+/g, ' ');
+  if (!clean) return '';
+  if (!/^[A-Za-z0-9\s,./#()-]{1,80}$/.test(clean) || !/\d/.test(clean)) {
+    throw new ValidationError(
+      'Please include a valid office/unit or floor number (e.g. TF-42, 3rd Floor).'
+    );
+  }
+  return clean;
 }
 
 const ALLOWED_ORDER_STATUSES = [
@@ -89,7 +140,9 @@ module.exports = {
   parsePrice,
   parseNonNegativeInt,
   validateEmail,
+  validateCustomerName,
   validatePhone,
+  validateOfficeNumber,
   ALLOWED_ORDER_STATUSES,
   validateOrderStatus,
 };

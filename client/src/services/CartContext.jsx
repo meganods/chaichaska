@@ -1,5 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { calculateCartSummary, loadCart, saveCart } from './cartStorage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  calculateCartSummary,
+  loadCart,
+  reconcileCartWithProducts,
+  saveCart,
+} from './cartStorage';
 
 const CartContext = createContext(null);
 
@@ -11,30 +16,51 @@ export function CartProvider({ children }) {
     saveCart(items);
   }, [items]);
 
-  const addItem = (product, qty = 1) => {
+  const addItem = useCallback((product, qty = 1) => {
     if (!product || product.is_available === false) return;
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
+      const existing = prev.find(
+        (i) => i.id === product.id || (product.slug && i.slug === product.slug)
+      );
       if (existing) {
         return prev.map((i) =>
-          i.id === product.id ? { ...i, quantity: Math.min(50, i.quantity + qty) } : i
+          i.id === existing.id
+            ? {
+                ...i,
+                id: product.id,
+                slug: product.slug || i.slug || '',
+                name: product.name,
+                price: Number(product.price),
+                unavailable: false,
+                quantity: Math.min(50, i.quantity + qty),
+              }
+            : i
         );
       }
       return [
         ...prev,
         {
           id: product.id,
+          slug: product.slug || '',
           name: product.name,
           price: Number(product.price),
           image_url: product.image_url || '',
           category_name: product.category_name || '',
           quantity: qty,
+          unavailable: false,
         },
       ];
     });
-  };
+  }, []);
 
-  const updateQuantity = (productId, nextQty) => {
+  const syncWithProducts = useCallback((liveProducts) => {
+    setItems((prev) => {
+      const reconciled = reconcileCartWithProducts(prev, liveProducts);
+      return reconciled.changed ? reconciled.items : prev;
+    });
+  }, []);
+
+  const updateQuantity = useCallback((productId, nextQty) => {
     if (nextQty <= 0) {
       setItems((prev) => prev.filter((i) => i.id !== productId));
       return;
@@ -42,13 +68,13 @@ export function CartProvider({ children }) {
     setItems((prev) =>
       prev.map((i) => (i.id === productId ? { ...i, quantity: Math.min(50, nextQty) } : i))
     );
-  };
+  }, []);
 
-  const removeItem = (productId) => {
+  const removeItem = useCallback((productId) => {
     setItems((prev) => prev.filter((i) => i.id !== productId));
-  };
+  }, []);
 
-  const clearCart = () => setItems([]);
+  const clearCart = useCallback(() => setItems([]), []);
 
   const summary = useMemo(() => calculateCartSummary(items), [items]);
 
@@ -60,6 +86,7 @@ export function CartProvider({ children }) {
     openDrawer: () => setDrawerOpen(true),
     closeDrawer: () => setDrawerOpen(false),
     addItem,
+    syncWithProducts,
     updateQuantity,
     removeItem,
     clearCart,

@@ -19,7 +19,7 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const { itemCount, subtotal, openDrawer } = useCart();
+  const { itemCount, subtotal, openDrawer, syncWithProducts } = useCart();
 
   useEffect(() => {
     let cancelled = false;
@@ -29,6 +29,9 @@ export default function MenuPage() {
         if (!cancelled) {
           setMenuSections(res.data.sections || []);
           setCategories(res.data.categories || []);
+          if (Array.isArray(res.data.products)) {
+            syncWithProducts(res.data.products);
+          }
         }
       })
       .catch((err) => {
@@ -40,7 +43,7 @@ export default function MenuPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [syncWithProducts]);
 
   useEffect(() => {
     const paramCat = searchParams.get('category') || 'all';

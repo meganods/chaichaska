@@ -1114,6 +1114,36 @@
   background: #ffffff;
 }
 
+.form-control.is-invalid {
+  border-color: var(--cc-danger);
+  background: #fff7f7;
+}
+
+.form-control.is-invalid:focus {
+  outline: 2px solid rgba(185, 28, 28, 0.2);
+  border-color: var(--cc-danger);
+}
+
+.field-error {
+  color: #b42318;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.unavailable-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.45rem;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: var(--cc-danger-soft);
+  color: #872323;
+  font-size: 0.72rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
 .alert {
   padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);

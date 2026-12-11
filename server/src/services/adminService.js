@@ -8,7 +8,12 @@ const productModel = require('../models/productModel');
 const categoryModel = require('../models/categoryModel');
 const contactModel = require('../models/contactModel');
 const { AuthError, ValidationError } = require('../utils/errors');
-const { validateEmail, sanitizeText } = require('../utils/validators');
+const {
+  validateCustomerName,
+  validateEmail,
+  validatePhone,
+  sanitizeText,
+} = require('../utils/validators');
 
 async function loginAdmin({ email, password }) {
   const cleanEmail = validateEmail(email);
@@ -109,18 +114,12 @@ async function getDashboardStats() {
 }
 
 async function submitContact(payload) {
-  const name = sanitizeText(payload.name, 120);
+  const name = validateCustomerName(payload.name, 'Your name');
   const subject = sanitizeText(payload.subject || 'General Inquiry', 180);
   const message = sanitizeText(payload.message, 2000);
-  const phone = sanitizeText(payload.phone, 25);
+  const phone = validatePhone(payload.phone);
   const rawEmail = sanitizeText(payload.email || '', 150);
 
-  if (name.length < 2) {
-    throw new ValidationError('Please provide your name.');
-  }
-  if (phone.replace(/\D/g, '').length < 10) {
-    throw new ValidationError('Please provide a valid 10-digit phone number.');
-  }
   if (message.length < 5) {
     throw new ValidationError('Please enter a message (at least 5 characters).');
   }

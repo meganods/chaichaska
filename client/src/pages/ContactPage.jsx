@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { Clock, Instagram, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { BRAND } from '../data/brandInfo';
 import { api } from '../services/api';
+import {
+  normalizePhoneInput,
+  validateContactForm,
+  validateCustomerName,
+  validatePhone,
+} from '../services/validators';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -14,20 +20,67 @@ export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const validateField = (field, rawValue) => {
+    let err = '';
+    if (field === 'name') {
+      const res = validateCustomerName(rawValue);
+      if (!res.valid) err = res.error;
+    } else if (field === 'phone') {
+      const res = validatePhone(rawValue);
+      if (!res.valid) err = res.error;
+    } else if (field === 'email') {
+      const clean = String(rawValue || '').trim().toLowerCase();
+      if (clean && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+        err = 'Please enter a valid email address.';
+      }
+    } else if (field === 'message') {
+      if (String(rawValue || '').trim().length < 5) {
+        err = 'Please enter a message (at least 5 characters).';
+      }
+    }
+    setFieldErrors((prev) => {
+      if (!err) {
+        if (!prev[field]) return prev;
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      }
+      return { ...prev, [field]: err };
+    });
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const nextValue = name === 'phone' ? normalizePhoneInput(value) : value;
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
+    if (fieldErrors[name]) validateField(name, nextValue);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setSuccessMsg('');
     setErrorMsg('');
 
+    const validation = validateContactForm(form);
+    if (!validation.valid) {
+      setFieldErrors(validation.errors);
+      setErrorMsg('Please fix the highlighted fields before sending your message.');
+      return;
+    }
+
+    setSubmitting(true);
+    setFieldErrors({});
+
     try {
-      const res = await api.submitContact(form);
+      const res = await api.submitContact({
+        ...form,
+        name: validation.values.name,
+        phone: validation.values.phone,
+        email: validation.values.email,
+        message: validation.values.message,
+      });
       setSuccessMsg(res.message || 'Message sent successfully!');
       setForm({ name: '', phone: '', email: '', subject: '', message: '' });
     } catch (err) {
@@ -121,7 +174,7 @@ export default function ContactPage() {
             {successMsg && <div className="alert alert-success">{successMsg}</div>}
             {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
 
-            <form className="form-grid" onSubmit={handleSubmit}>
+            <form className="form-grid" onSubmit={handleSubmit} noValidate>
               <div className="form-group">
                 <label className="form-label" htmlFor="contact-name">
                   Your Name *
@@ -129,12 +182,22 @@ export default function ContactPage() {
                 <input
                   id="contact-name"
                   name="name"
-                  className="form-control"
+                  type="text"
+                  autoComplete="name"
+                  maxLength={80}
+                  className={`form-control${fieldErrors.name ? ' is-invalid' : ''}`}
                   value={form.name}
                   onChange={handleChange}
+                  onBlur={(e) => validateField('name', e.target.value)}
                   required
+                  aria-invalid={Boolean(fieldErrors.name)}
                   placeholder="Enter your full name"
                 />
+                {fieldErrors.name && (
+                  <div className="field-error" role="alert">
+                    {fieldErrors.name}
+                  </div>
+                )}
               </div>
 
               <div className="grid-2">
@@ -145,12 +208,23 @@ export default function ContactPage() {
                   <input
                     id="contact-phone"
                     name="phone"
-                    className="form-control"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel"
+                    maxLength={16}
+                    className={`form-control${fieldErrors.phone ? ' is-invalid' : ''}`}
                     value={form.phone}
                     onChange={handleChange}
+                    onBlur={(e) => validateField('phone', e.target.value)}
                     required
+                    aria-invalid={Boolean(fieldErrors.phone)}
                     placeholder="10-digit mobile number"
                   />
+                  {fieldErrors.phone && (
+                    <div className="field-error" role="alert">
+                      {fieldErrors.phone}
+                    </div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="contact-email">
@@ -160,11 +234,18 @@ export default function ContactPage() {
                     id="contact-email"
                     name="email"
                     type="email"
-                    className="form-control"
+                    className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
                     value={form.email}
                     onChange={handleChange}
+                    onBlur={(e) => validateField('email', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.email)}
                     placeholder="you@example.com"
                   />
+                  {fieldErrors.email && (
+                    <div className="field-error" role="alert">
+                      {fieldErrors.email}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -190,12 +271,19 @@ export default function ContactPage() {
                   id="contact-message"
                   name="message"
                   rows={4}
-                  className="form-control"
+                  className={`form-control${fieldErrors.message ? ' is-invalid' : ''}`}
                   value={form.message}
                   onChange={handleChange}
+                  onBlur={(e) => validateField('message', e.target.value)}
                   required
+                  aria-invalid={Boolean(fieldErrors.message)}
                   placeholder="Tell us how we can help..."
                 />
+                {fieldErrors.message && (
+                  <div className="field-error" role="alert">
+                    {fieldErrors.message}
+                  </div>
+                )}
               </div>
 
               <button type="submit" className="btn btn-primary" disabled={submitting}>

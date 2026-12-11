@@ -2,8 +2,20 @@ const crypto = require('crypto');
 const { getDb } = require('../config/firebase');
 const { NotFoundError, ValidationError } = require('../utils/errors');
 
+const { sanitizeText } = require('../utils/validators');
+
 const ORDERS_COLLECTION = 'orders';
 const ORDER_ITEMS_COLLECTION = 'order_items';
+
+const LEGACY_NAME_ALIASES = {
+  'normal tea (adrak + elaichi)': 'masala tea',
+  'tea + namkeen + biscuit combo': 'tea combo',
+};
+
+function normalizeLookupName(value) {
+  const cleaned = sanitizeText(value, 160).toLowerCase().replace(/\s+/g, ' ');
+  return LEGACY_NAME_ALIASES[cleaned] || cleaned;
+}
 
 function generateOrderReference() {
   const now = new Date();
@@ -28,28 +40,73 @@ async function createOrderTransactional({
     throw new ValidationError('Order must contain at least one item.');
   }
 
-  const mergedQuantities = new Map();
+  const requestedItems = [];
   for (const item of items) {
     const productId = String(item.productId || item.product_id || '').trim();
+    const slug = sanitizeText(item.slug || '', 160).toLowerCase();
+    const name = sanitizeText(item.name || item.product_name || '', 160);
     const quantity = Number(item.quantity);
-    if (!productId) {
-      throw new ValidationError('Each order item must specify a productId.');
+    if (!productId && !slug && !name) {
+      throw new ValidationError('Each order item must specify a product.');
     }
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
       throw new ValidationError('Item quantity must be an integer between 1 and 50.');
     }
-    mergedQuantities.set(productId, (mergedQuantities.get(productId) || 0) + quantity);
+    requestedItems.push({ productId, slug, name, quantity });
   }
 
   const result = await db.runTransaction(async (tx) => {
-    const productEntries = [];
+    let catalogDocs = null;
 
-    for (const [productId, quantity] of mergedQuantities.entries()) {
-      const productRef = db.collection('products').doc(productId);
-      const productSnap = await tx.get(productRef);
+    async function findFallbackProductDoc(entry) {
+      if (!catalogDocs) {
+        const snap = await tx.get(db.collection('products'));
+        catalogDocs = snap.docs;
+      }
+
+      const derivedSlug =
+        entry.slug || (entry.productId.startsWith('prod-') ? entry.productId.slice(5) : '');
+      if (derivedSlug) {
+        const bySlug = catalogDocs.find(
+          (doc) => String(doc.data().slug || '').toLowerCase() === derivedSlug
+        );
+        if (bySlug) return bySlug;
+      }
+
+      const normalizedName = normalizeLookupName(entry.name);
+      if (normalizedName) {
+        return catalogDocs.find(
+          (doc) => normalizeLookupName(doc.data().name) === normalizedName
+        );
+      }
+
+      return null;
+    }
+
+    const mergedByProductId = new Map();
+
+    for (const entry of requestedItems) {
+      let productSnap = entry.productId
+        ? await tx.get(db.collection('products').doc(entry.productId))
+        : { exists: false };
 
       if (!productSnap.exists) {
-        throw new ValidationError(`Menu item (${productId}) was not found.`);
+        const fallbackDoc = await findFallbackProductDoc(entry);
+        if (fallbackDoc) {
+          productSnap = {
+            exists: true,
+            id: fallbackDoc.id,
+            data: () => fallbackDoc.data(),
+          };
+        }
+      }
+
+      if (!productSnap.exists) {
+        throw new ValidationError(
+          entry.name
+            ? `"${entry.name}" is no longer available on the menu. Please remove it from your tray and try again.`
+            : 'One of the items in your tray is no longer available on the menu. Please refresh your cart.'
+        );
       }
 
       const product = productSnap.data();
@@ -57,17 +114,25 @@ async function createOrderTransactional({
         throw new ValidationError(`"${product.name}" is currently unavailable.`);
       }
 
-      const unitPrice = Math.round(Number(product.price) * 100) / 100;
-      const lineTotal = Math.round(unitPrice * quantity * 100) / 100;
+      const existing = mergedByProductId.get(productSnap.id);
+      const totalQty = (existing ? existing.quantity : 0) + entry.quantity;
+      if (totalQty > 50) {
+        throw new ValidationError(`Maximum quantity per item is 50 ("${product.name}").`);
+      }
 
-      productEntries.push({
+      const unitPrice = Math.round(Number(product.price) * 100) / 100;
+      const lineTotal = Math.round(unitPrice * totalQty * 100) / 100;
+
+      mergedByProductId.set(productSnap.id, {
         product_id: productSnap.id,
         product_name: product.name,
         unit_price: unitPrice,
-        quantity,
+        quantity: totalQty,
         line_total: lineTotal,
       });
     }
+
+    const productEntries = Array.from(mergedByProductId.values());
 
     const subtotal =
       Math.round(productEntries.reduce((sum, item) => sum + item.line_total, 0) * 100) / 100;
