@@ -537,8 +537,8 @@
 
 .menu-layout {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 1.35rem;
   align-items: start;
 }
 
@@ -654,6 +654,94 @@
   font-size: 0.86rem;
   color: var(--cc-chai-brown);
   font-weight: 700;
+}
+
+.menu-product-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (4 * 0.85rem)) / 5);
+  gap: 0.85rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 0.25rem 0.2rem 0.65rem;
+  margin: -0.25rem -0.2rem 0;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cc-border-strong) transparent;
+}
+
+.menu-product-row::-webkit-scrollbar {
+  height: 6px;
+}
+
+.menu-product-row::-webkit-scrollbar-thumb {
+  background: var(--cc-border-strong);
+  border-radius: 999px;
+}
+
+.menu-product-row::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menu-product-row .product-card {
+  scroll-snap-align: start;
+}
+
+.menu-product-row .product-media img.is-photo {
+  padding: 0.4rem;
+}
+
+.menu-product-row .veg-mark {
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 17px;
+  height: 17px;
+}
+
+.menu-product-row .veg-mark::after {
+  width: 7px;
+  height: 7px;
+}
+
+.menu-product-row .product-body {
+  padding: 0.72rem 0.78rem 0.85rem;
+}
+
+.menu-product-row .product-name {
+  font-size: 0.94rem;
+  line-height: 1.25;
+  margin: 0 0 0.55rem;
+}
+
+.menu-product-row .product-footer {
+  padding-top: 0.55rem;
+  gap: 0.35rem;
+}
+
+.menu-product-row .price-tag {
+  font-size: 1.04rem;
+}
+
+.menu-product-row .product-footer .btn-sm {
+  padding: 0.36rem 0.68rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.menu-product-row .qty-stepper {
+  gap: 0.2rem;
+  padding: 0.15rem 0.25rem;
+}
+
+.menu-product-row .qty-btn {
+  width: 24px;
+  height: 24px;
+}
+
+.menu-product-row .qty-value {
+  min-width: 1.05rem;
+  font-size: 0.82rem;
 }
 
 .product-card {
@@ -1357,12 +1445,13 @@
 /* ========== RESPONSIVE ========== */
 @media (max-width: 1080px) {
   .menu-layout {
-    grid-template-columns: 235px minmax(0, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: 215px minmax(0, 1fr);
+    gap: 1.15rem;
   }
 
-  .menu-content .grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .menu-product-row {
+    grid-auto-columns: calc((100% - (3 * 0.75rem)) / 4);
+    gap: 0.75rem;
   }
 }
 
@@ -1427,10 +1516,20 @@
     gap: 1.25rem;
   }
 
-  .grid-3,
-  .menu-content .grid-3 {
+  .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+  }
+
+  .menu-product-row {
+    grid-auto-columns: clamp(162px, 30vw, 195px);
+    gap: 0.75rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .menu-product-row::-webkit-scrollbar {
+    display: none;
   }
 
   .rewards-card {
@@ -1577,63 +1676,13 @@
     font-size: 0.78rem;
   }
 
-  .menu-content .grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .menu-product-row {
+    grid-auto-columns: clamp(150px, 44vw, 176px);
     gap: 0.72rem;
+    padding-right: 0.5rem;
   }
 
-  .veg-mark {
-    top: 0.42rem;
-    right: 0.42rem;
-    width: 17px;
-    height: 17px;
-  }
-
-  .veg-mark::after {
-    width: 7px;
-    height: 7px;
-  }
-
-  .product-body {
-    padding: 0.72rem 0.75rem 0.85rem;
-  }
-
-  .product-name {
-    font-size: 0.94rem;
-    line-height: 1.24;
-    margin-bottom: 0.55rem;
-  }
-
-  .product-footer {
-    padding-top: 0.55rem;
-    gap: 0.35rem;
-  }
-
-  .price-tag {
-    font-size: 1.04rem;
-  }
-
-  .product-footer .btn-sm {
-    padding: 0.36rem 0.68rem;
-    font-size: 0.78rem;
-  }
-
-  .qty-stepper {
-    gap: 0.2rem;
-    padding: 0.15rem 0.25rem;
-  }
-
-  .qty-btn {
-    width: 24px;
-    height: 24px;
-  }
-
-  .qty-value {
-    min-width: 1.1rem;
-    font-size: 0.82rem;
-  }
-
-  .grid-3:not(.menu-content .grid-3),
+  .grid-3,
   .grid-4,
   .kpi-grid,
   .payment-methods {
@@ -1692,10 +1741,6 @@
 }
 
 @media (max-width: 350px) {
-  .menu-content .grid-3 {
-    grid-template-columns: 1fr;
-  }
-
   .upi-id-row {
     flex-wrap: wrap;
     justify-content: center;

@@ -122,7 +122,7 @@ export default function HomePage() {
                       <h2>{section.name}</h2>
                       {section.note && <span className="menu-category-note">{section.note}</span>}
                     </div>
-                    <div className="grid-3">
+                    <div className="menu-product-row">
                       {section.items.map((product) => (
                         <ProductCard key={product.id} product={product} />
                       ))}
