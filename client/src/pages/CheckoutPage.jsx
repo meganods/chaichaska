@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { scrollToTopInstant } from '../components/ScrollToTop';
 import {
   Check,
   CheckCircle2,
@@ -31,6 +32,12 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedOrder, setSubmittedOrder] = useState(null);
+
+  useLayoutEffect(() => {
+    if (submittedOrder) {
+      scrollToTopInstant();
+    }
+  }, [submittedOrder]);
 
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
