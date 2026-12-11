@@ -9,6 +9,9 @@ const LEGACY_PRODUCT_NAMES = {
   'tea-namkeen-biscuit-combo': 'Tea + Namkeen + Biscuit Combo',
 };
 
+const RETIRED_PRODUCT_SLUGS = ['mix-veg-rice'];
+const RETIRED_CATEGORY_SLUGS = ['combos'];
+
 async function seedDatabase() {
   initFirebase();
   const db = getDb();
@@ -51,16 +54,40 @@ async function seedDatabase() {
       console.log(`[Seed] Added category: ${cat.name}`);
     } else {
       const existingCat = categoryMap.get(cat.slug);
+      const catUpdates = {};
+      if (existingCat.display_order !== cat.display_order) {
+        catUpdates.display_order = cat.display_order;
+      }
       if (
         cat.slug === 'bread-and-more' &&
         existingCat.note === 'Best paired with Normal Tea or Hot Coffee' &&
         existingCat.note !== cat.note
       ) {
+        catUpdates.note = cat.note;
+      }
+      if (
+        cat.slug === 'thali' &&
+        existingCat.note === 'Prepared fresh daily in our kitchen' &&
+        existingCat.note !== cat.note
+      ) {
+        catUpdates.description = cat.description;
+        catUpdates.note = cat.note;
+      }
+      if (Object.keys(catUpdates).length > 0) {
         await db.collection('categories').doc(existingCat.id).update({
-          note: cat.note,
+          ...catUpdates,
           updated_at: now,
         });
       }
+    }
+  }
+
+  for (const retiredCatSlug of RETIRED_CATEGORY_SLUGS) {
+    const retiredCat = categoryMap.get(retiredCatSlug);
+    if (retiredCat) {
+      await db.collection('categories').doc(retiredCat.id).delete();
+      categoryMap.delete(retiredCatSlug);
+      console.log(`[Seed] Removed retired category: ${retiredCatSlug}`);
     }
   }
 
@@ -105,6 +132,18 @@ async function seedDatabase() {
         updates.name = prod.name;
       }
 
+      const targetCategory = categoryMap.get(prod.category_slug);
+      if (
+        targetCategory &&
+        current.category_slug !== targetCategory.slug &&
+        RETIRED_CATEGORY_SLUGS.includes(current.category_slug)
+      ) {
+        updates.category_id = targetCategory.id;
+        updates.category_name = targetCategory.name;
+        updates.category_slug = targetCategory.slug;
+        updates.display_order = prod.display_order;
+      }
+
       if (prod.image_url) {
         const usesSeedManagedAsset =
           !current.image_url ||
@@ -125,7 +164,31 @@ async function seedDatabase() {
     }
   }
 
+  for (const retiredSlug of RETIRED_PRODUCT_SLUGS) {
+    const retiredDoc = existingProdBySlug.get(retiredSlug);
+    if (retiredDoc) {
+      await retiredDoc.ref.delete();
+      console.log(`[Seed] Removed retired product: ${retiredSlug}`);
+    }
+  }
+
   console.log('[Seed] Firebase Firestore seeding finished.');
+}
+
+async function hasRetiredSeedRecords(db) {
+  for (const retiredSlug of RETIRED_PRODUCT_SLUGS) {
+    const snap = await db.collection('products').where('slug', '==', retiredSlug).limit(1).get();
+    if (!snap.empty) return true;
+  }
+  for (const retiredCatSlug of RETIRED_CATEGORY_SLUGS) {
+    const snap = await db
+      .collection('categories')
+      .where('slug', '==', retiredCatSlug)
+      .limit(1)
+      .get();
+    if (!snap.empty) return true;
+  }
+  return false;
 }
 
 async function ensureDatabaseSeeded() {
@@ -139,7 +202,7 @@ async function ensureDatabaseSeeded() {
         db.collection('admins').limit(1).get(),
       ]);
 
-      if (catSnap.empty || prodSnap.empty || adminSnap.empty) {
+      if (catSnap.empty || prodSnap.empty || adminSnap.empty || (await hasRetiredSeedRecords(db))) {
         await seedDatabase();
       }
     })().catch((err) => {

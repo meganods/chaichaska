@@ -201,12 +201,26 @@ test('2. Public menu, categories, and products endpoints', async () => {
   const catRes = await apiRequest('/categories');
   assert.equal(catRes.status, 200);
   seededCategories = catRes.json.data;
-  assert.equal(seededCategories.length, 12);
+  assert.equal(seededCategories.length, 11);
+  assert.equal(
+    seededCategories.some((c) => c.slug === 'combos'),
+    false
+  );
 
   const menuRes = await apiRequest('/menu');
   assert.equal(menuRes.status, 200);
-  assert.equal(menuRes.json.data.totalCategories, 12);
-  assert.equal(menuRes.json.data.totalProducts, 37);
+  assert.equal(menuRes.json.data.totalCategories, 11);
+  assert.equal(menuRes.json.data.totalProducts, 36);
+  assert.equal(
+    menuRes.json.data.products.some((p) => p.slug === 'mix-veg-rice'),
+    false
+  );
+  const thaliSection = menuRes.json.data.sections.find((s) => s.slug === 'thali');
+  assert.ok(thaliSection);
+  assert.deepEqual(
+    thaliSection.items.map((item) => item.name),
+    ['Normal Thali', 'Special Thali', 'Kadi Rice', 'Chole Rice', 'Dal Rice']
+  );
 
   const prodRes = await apiRequest('/products?search=Paratha');
   assert.equal(prodRes.status, 200);

@@ -22,7 +22,6 @@ export const BRAND = {
     'PARATHA',
     'THALI',
     'LASSI',
-    'COMBOS',
     'BURGERS',
     'SANDWICHES',
     'MAGGI',
@@ -42,8 +41,8 @@ export const PROMO_BANNERS = [
     id: 'thali-rice',
     image: '/images/banners/02_Thali_and_Rice.webp',
     alt: 'Chai Chaska — Ghar Jaisa Lunch: Rice Combo ₹70, Normal Thali ₹90, Special Thali ₹120',
-    categorySlug: 'thali,combos',
-    categoryLabel: 'Thali & Rice Combos',
+    categorySlug: 'thali',
+    categoryLabel: 'Thali & Rice Meals',
   },
   {
     id: 'tawa-parathas',
