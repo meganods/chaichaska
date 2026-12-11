@@ -103,14 +103,7 @@ function validatePhone(phone) {
 }
 
 function validateOfficeNumber(value) {
-  const clean = sanitizeText(value, 80).replace(/\s+/g, ' ');
-  if (!clean) return '';
-  if (!/^[A-Za-z0-9\s,./#()-]{1,80}$/.test(clean) || !/\d/.test(clean)) {
-    throw new ValidationError(
-      'Please include a valid office/unit or floor number (e.g. TF-42, 3rd Floor).'
-    );
-  }
-  return clean;
+  return sanitizeText(value, 80).replace(/\s+/g, ' ');
 }
 
 const ALLOWED_ORDER_STATUSES = [

@@ -87,18 +87,7 @@ export function validatePhone(value) {
 }
 
 export function validateOfficeNumber(value) {
-  const clean = collapseText(value, 80);
-  if (!clean) {
-    return { valid: true, value: '', error: '' };
-  }
-  if (!/^[A-Za-z0-9\s,./#()-]{1,80}$/.test(clean) || !/\d/.test(clean)) {
-    return {
-      valid: false,
-      value: clean,
-      error: 'Please include an office/unit or floor number (e.g. TF-42, 3rd Floor).',
-    };
-  }
-  return { valid: true, value: clean, error: '' };
+  return { valid: true, value: collapseText(value, 80), error: '' };
 }
 
 export function validateCheckoutForm({ customerName, customerPhone, officeNumber }) {

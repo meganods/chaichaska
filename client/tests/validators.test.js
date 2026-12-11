@@ -39,22 +39,29 @@ test('validatePhone rejects letters, wrong digit counts, and invalid prefixes', 
   assert.equal(ok3.value, '9811223344');
 });
 
-test('validateOfficeNumber allows blank or numbered units and rejects random letters without numbers', () => {
+test('validateOfficeNumber allows blank or any optional office text', () => {
   assert.equal(validateOfficeNumber('').valid, true);
-  assert.equal(validateOfficeNumber('bhny').valid, false);
-  assert.equal(validateOfficeNumber('@@@').valid, false);
+  assert.equal(validateOfficeNumber('po').valid, true);
+  assert.equal(validateOfficeNumber('MegaNods').valid, true);
   assert.equal(validateOfficeNumber('TF-42, 3rd Floor').valid, true);
   assert.equal(validateOfficeNumber('304').valid, true);
 });
 
-test('validateCheckoutForm validates screenshot invalid sample accurately', () => {
+test('validateCheckoutForm validates required name/phone while keeping officeNumber optional', () => {
   const bad = validateCheckoutForm({
     customerName: '2222',
     customerPhone: '65657677667jhjmjm',
-    officeNumber: 'bhny',
+    officeNumber: 'po',
   });
   assert.equal(bad.valid, false);
   assert.ok(bad.errors.customerName);
   assert.ok(bad.errors.customerPhone);
-  assert.ok(bad.errors.officeNumber);
+  assert.equal(bad.errors.officeNumber, undefined);
+
+  const okWithLettersOffice = validateCheckoutForm({
+    customerName: 'Aarav Sharma',
+    customerPhone: '9876543210',
+    officeNumber: 'po',
+  });
+  assert.equal(okWithLettersOffice.valid, true);
 });

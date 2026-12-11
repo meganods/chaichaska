@@ -444,16 +444,17 @@ test('8. Deterministic seeded IDs, stale cart fallback, and strict name/phone/of
   });
   assert.equal(elevenDigitPhoneRes.status, 400);
 
-  const invalidOfficeRes = await apiRequest('/orders', {
+  const optionalOfficeRes = await apiRequest('/orders', {
     method: 'POST',
     body: {
       customer_name: 'Aarav Sharma',
       customer_phone: '9876543210',
-      office_number: 'bhny',
+      office_number: 'po',
       items: [{ productId: greenTea.id, quantity: 1 }],
     },
   });
-  assert.equal(invalidOfficeRes.status, 400);
+  assert.equal(optionalOfficeRes.status, 201);
+  assert.equal(optionalOfficeRes.json.data.order.office_number, 'po');
 
   // Stale old random cart ID with product name still resolves cleanly and computes server price
   const staleIdFallbackRes = await apiRequest('/orders', {
